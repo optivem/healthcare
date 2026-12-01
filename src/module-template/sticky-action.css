@@ -1,0 +1,27 @@
+/* StickyAction: the main action floats in a bottom bar on phones (below 900px) until its own place scrolls into view. */
+.sticky-slot { min-width: 0; }
+
+@media (max-width: 899px) {
+  .sticky-action.on {
+    position: fixed; left: 0; right: 0; bottom: var(--bottombar-h, 0px); z-index: 15;
+    margin: 0; padding: 8px 12px;
+    background: var(--t-surface); color: var(--t-ink);
+    border-top: 3px solid var(--t-accent);
+    box-shadow: var(--t-shadow-1);
+  }
+  .sticky-action.on > * { max-width: 640px; margin-left: auto; margin-right: auto; }
+  /* Buttons in a row across the bar, wrapping when the labels are long. */
+  .sticky-action.on .ai-btns,
+  .sticky-action.on .ho-btns,
+  .sticky-action.on .ts-form-btns,
+  .sticky-action.on .df-btns { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: stretch; gap: 8px; margin-top: 0; }
+  .sticky-action.on .ai-btns > .btn:not(.link),
+  .sticky-action.on .ho-btns > .btn:not(.link),
+  .sticky-action.on .ts-form-btns > .btn:not(.link),
+  .sticky-action.on .df-btns > .btn:not(.link) { flex: 1 1 auto; width: auto; min-height: 48px; }
+  .sticky-action.on .ai-btns > .tag { align-self: center; }
+
+  /* Room for the bar at the end of the page and when the keyboard moves focus. */
+  html.has-sticky-action { scroll-padding-bottom: calc(var(--sticky-action-h, 64px) + 8px); }
+  html.has-sticky-action body { padding-bottom: var(--sticky-action-h, 64px); }
+}

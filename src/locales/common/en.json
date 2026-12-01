@@ -1,0 +1,61 @@
+{
+  "leadMore": "More",
+  "leadLess": "Less",
+  "company": "Thyroid Clinic",
+  "companyShort": "Thyroid Clinic",
+  "tagline": "One thyroid-care pathway, from first visit to a stable dose",
+  "footer": "Demo app. All data is invented and thresholds are simplified. Not medical advice. The AI suggests, a person decides.",
+  "areas": {
+    "clinic": "Clinic",
+    "patient": "Patient",
+    "about": "About"
+  },
+  "modules": {
+    "home": "Home",
+    "patients": "Patients",
+    "rules": "Rules",
+    "audit": "Audit trail",
+    "my-pathway": "My pathway",
+    "requirements": "Requirements"
+  },
+  "shell": {
+    "home": "Home",
+    "menu": "Menu",
+    "areas": "Areas",
+    "closeMenu": "Close menu",
+    "modules": "Modules",
+    "language": "Language",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "apiError": "The data could not be loaded. Please reload the page.",
+    "loading": "Loading…",
+    "reset": "Reset demo data"
+  },
+  "placeholder": {
+    "title": "Coming in a later step.",
+    "text": "The data already comes from the demo API; the screen is being built step by step.",
+    "planTitle": "What the screen will show"
+  },
+  "template": {
+    "open": "Open",
+    "moreDetails": "More details",
+    "confidence": "Confidence",
+    "band": {
+      "high": "High confidence",
+      "med": "Medium confidence",
+      "low": "Low confidence"
+    }
+  },
+  "role": {
+    "label": "Role",
+    "pick": "Using the app as",
+    "pickPatient": "Patient",
+    "option": "{{person}} · {{role}}",
+    "who": "{{person}} ({{role}})",
+    "current": "You: {{person}}, {{role}}",
+    "patient": "Patient",
+    "ai": "AI assistant",
+    "system": "System (rule)"
+  }
+}

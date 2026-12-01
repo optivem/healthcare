@@ -1,0 +1,305 @@
+{
+  "requirements": [
+    {
+      "id": "REQ-PATH-1",
+      "section": "Pathway stages",
+      "text": "A patient is always in exactly one stage; the record shows the current stage and the date it began.",
+      "tests": [
+        {
+          "title": "[REQ-PATH-1] every patient is in exactly one stage and the record shows when it began",
+          "file": "tests/acceptance/pathway.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "REQ-PATH-2",
+      "section": "Pathway stages",
+      "text": "The clinician moves a patient to the next stage only when the current stage is done (table above). Otherwise the button is disabled and says what is missing.",
+      "tests": [
+        {
+          "title": "[REQ-PATH-2] next stage is disabled until labs are in",
+          "file": "tests/acceptance/pathway.spec.ts"
+        },
+        {
+          "title": "[REQ-PATH-2] the ultrasound stage waits until a scan is recorded",
+          "file": "tests/acceptance/pathway.spec.ts"
+        },
+        {
+          "title": "[REQ-PATH-2] the treatment decision stage waits until the clinician records the decision",
+          "file": "tests/acceptance/pathway.spec.ts"
+        },
+        {
+          "title": "[REQ-PATH-2] follow-up cannot move to stable before two in-range follow-ups in a row; stable is the last stage",
+          "file": "tests/acceptance/pathway.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "REQ-PATH-3",
+      "section": "Pathway stages",
+      "text": "Follow-up repeats: a dose change keeps the patient in Follow-up and schedules the next lab date (6 weeks later).",
+      "tests": [
+        {
+          "title": "[REQ-PATH-3] a dose change keeps the patient in follow-up and schedules the next lab 6 weeks later",
+          "file": "tests/acceptance/pathway.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "REQ-PATH-4",
+      "section": "Pathway stages",
+      "text": "Every stage change, record entry and decision is added to one longitudinal record, newest first, with who and when; nothing is deleted or overwritten.",
+      "tests": [
+        {
+          "title": "[REQ-PATH-4] visits and stage changes join one record, newest first, with who and when",
+          "file": "tests/acceptance/pathway.spec.ts"
+        },
+        {
+          "title": "[REQ-PATH-4] nothing is deleted or overwritten",
+          "file": "tests/acceptance/pathway.spec.ts"
+        },
+        {
+          "title": "[REQ-PATH-4] a stage change survives a reload (the record is kept)",
+          "file": "tests/acceptance/pathway.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "REQ-CW-1",
+      "section": "Clinician workspace",
+      "text": "Patient list: name, age, current stage, next step with date, number of open flags. Sorted by open flags, then next date.",
+      "tests": [
+        {
+          "title": "[REQ-CW-1] the patient list shows name, age, stage, next step with date and open flags",
+          "file": "tests/acceptance/clinician.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-1] the list is sorted by open flags, then by next date",
+          "file": "tests/acceptance/clinician.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-1] a row opens the patient record",
+          "file": "tests/acceptance/clinician.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "REQ-CW-2",
+      "section": "Clinician workspace",
+      "text": "Patient record: timeline of visits, labs (TSH and free T4 with a trend chart and the reference range), ultrasound scans (image and findings), treatment history (dose over time).",
+      "tests": [
+        {
+          "title": "[REQ-CW-2] the record has a timeline of visits, labs, scans and stage changes",
+          "file": "tests/acceptance/clinician.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-2] labs show TSH and free T4 with a trend chart and the reference range",
+          "file": "tests/acceptance/clinician.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-2] ultrasound scans show an image and the findings",
+          "file": "tests/acceptance/clinician.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-2] treatment history shows the dose over time",
+          "file": "tests/acceptance/clinician.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "REQ-CW-3",
+      "section": "Clinician workspace",
+      "text": "Open flags on the record, each with the rule, its version, the value that triggered it and the date; the clinician acknowledges a flag with a note.",
+      "tests": [
+        {
+          "title": "[REQ-CW-3] an open flag shows the rule, its version, the triggering value and the date",
+          "file": "tests/acceptance/clinician.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-3] the clinician acknowledges a flag with a note",
+          "file": "tests/acceptance/clinician.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "REQ-PV-1",
+      "section": "Patient view",
+      "text": "A calm view of the patient's own pathway: the six stages, where they are, what comes next and when.",
+      "tests": [
+        {
+          "title": "[REQ-PV-1] the patient sees the six stages, where they are and what comes next",
+          "file": "tests/acceptance/patient-view.spec.ts"
+        },
+        {
+          "title": "[REQ-PV-1] every patient sees their own current stage",
+          "file": "tests/acceptance/patient-view.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "REQ-PV-2",
+      "section": "Patient view",
+      "text": "No raw flags and no rule names; next steps in plain language.",
+      "tests": [
+        {
+          "title": "[REQ-PV-2] no raw flags and no rule names in the patient view",
+          "file": "tests/acceptance/patient-view.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "REQ-PV-3",
+      "section": "Patient view",
+      "text": "Shows the approved plain-language summary only. A draft is never shown to the patient.",
+      "tests": [
+        {
+          "title": "[REQ-PV-3] the patient sees the approved summary and never a draft",
+          "file": "tests/acceptance/patient-view.spec.ts"
+        },
+        {
+          "title": "[REQ-PV-3] once the clinician approves the draft, the patient sees it",
+          "file": "tests/acceptance/patient-view.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "REQ-PV-4",
+      "section": "Patient view",
+      "text": "A patient sees only their own record.",
+      "tests": [
+        {
+          "title": "[REQ-PV-4] a patient sees only their own record",
+          "file": "tests/acceptance/patient-view.spec.ts"
+        },
+        {
+          "title": "[REQ-PV-4] switching the patient switches the whole view",
+          "file": "tests/acceptance/patient-view.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "REQ-RULE-1",
+      "section": "Versioned clinical rules",
+      "text": "A rule has an ID, a version, a threshold, a valid-from date and who published it. Versions are never edited; a change publishes a new version.",
+      "tests": [
+        {
+          "title": "[REQ-RULE-1] a rule has an ID, a version, a threshold, a valid-from date and who published it",
+          "file": "tests/acceptance/rules.spec.ts"
+        },
+        {
+          "title": "[REQ-RULE-1] versions are never edited: a change publishes a new version",
+          "file": "tests/acceptance/rules.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "REQ-RULE-2",
+      "section": "Versioned clinical rules",
+      "text": "A result is checked by the rule version valid on the result's date.",
+      "tests": [
+        {
+          "title": "[REQ-RULE-2] p5's TSH 4.3 on 2026-09-15 was checked by v1 (> 4.5) and raised no flag",
+          "file": "tests/acceptance/rules.spec.ts"
+        },
+        {
+          "title": "[REQ-RULE-2] the same TSH 4.3 is checked by the version valid on the result date",
+          "file": "tests/acceptance/rules.spec.ts"
+        },
+        {
+          "title": "[REQ-RULE-2] p6's TSH 6.2 flag from July stays on v1",
+          "file": "tests/acceptance/rules.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "REQ-RULE-3",
+      "section": "Versioned clinical rules",
+      "text": "Every flag records the rule ID and version that raised it, the value and the threshold.",
+      "tests": [
+        {
+          "title": "[REQ-RULE-3] a flag records the rule ID and version that raised it, the value and the threshold",
+          "file": "tests/acceptance/rules.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "REQ-RULE-4",
+      "section": "Versioned clinical rules",
+      "text": "Publishing a new version does not change existing flags; the audit trail shows old flags with their old version.",
+      "tests": [
+        {
+          "title": "[REQ-RULE-4] publishing a new version does not change existing flags",
+          "file": "tests/acceptance/rules.spec.ts"
+        },
+        {
+          "title": "[REQ-RULE-4] the audit trail shows old flags with their old version after a new publication",
+          "file": "tests/acceptance/rules.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "REQ-AUD-1",
+      "section": "Versioned clinical rules",
+      "text": "Audit trail: every rule publication, flag, acknowledgement, stage change and summary decision with time, who, what, before → after. Filter by patient and by rule.",
+      "tests": [
+        {
+          "title": "[REQ-AUD-1] the audit trail records rule publications, flags, acknowledgements, stage changes and summary decisions",
+          "file": "tests/acceptance/rules.spec.ts"
+        },
+        {
+          "title": "[REQ-AUD-1] the audit trail filters by patient and by rule",
+          "file": "tests/acceptance/rules.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "REQ-AI-1",
+      "section": "AI record summary",
+      "text": "The AI drafts a plain-language summary of the record for the patient, marked **Draft, not yet approved**, with the record entries it used and a confidence.",
+      "tests": [
+        {
+          "title": "[REQ-AI-1] the AI drafts a summary marked draft, with the entries it used and a confidence",
+          "file": "tests/acceptance/ai-summary.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "REQ-AI-2",
+      "section": "AI record summary",
+      "text": "The clinician approves, edits then approves, or rejects with a reason; each decision is logged.",
+      "tests": [
+        {
+          "title": "[REQ-AI-2] the clinician approves the draft and the decision is logged",
+          "file": "tests/acceptance/ai-summary.spec.ts"
+        },
+        {
+          "title": "[REQ-AI-2] the clinician edits the draft, then approves it; the edit is logged",
+          "file": "tests/acceptance/ai-summary.spec.ts"
+        },
+        {
+          "title": "[REQ-AI-2] the clinician rejects the draft with a reason; the rejection is logged and the patient sees nothing",
+          "file": "tests/acceptance/ai-summary.spec.ts"
+        },
+        {
+          "title": "[REQ-AI-2] the AI holds no approval right: a patient has no approve, edit or reject controls",
+          "file": "tests/acceptance/ai-summary.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "REQ-AI-3",
+      "section": "AI record summary",
+      "text": "Only the approved version reaches the patient view; a new record entry makes the summary out of date and a new draft is needed.",
+      "tests": [
+        {
+          "title": "[REQ-AI-3] only the approved version reaches the patient view",
+          "file": "tests/acceptance/ai-summary.spec.ts"
+        },
+        {
+          "title": "[REQ-AI-3] a new record entry makes the approved summary out of date and a new draft is needed",
+          "file": "tests/acceptance/ai-summary.spec.ts"
+        }
+      ]
+    }
+  ]
+}

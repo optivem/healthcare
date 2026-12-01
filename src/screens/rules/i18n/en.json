@@ -1,0 +1,8 @@
+{
+  "lead": "The clinical rules, their versions and when each version is valid.",
+  "guard": "Simplified, invented thresholds. A new version never changes old flags. Not medical advice.",
+  "plan": {
+    "versions": "Every rule with all versions, threshold, valid-from date and who published it",
+    "publish": "Publish a new version; versions are never edited"
+  }
+}

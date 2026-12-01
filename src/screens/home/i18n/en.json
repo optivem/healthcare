@@ -1,0 +1,15 @@
+{
+  "lead": "One thyroid-care pathway at an invented clinic: from first visit to a stable dose.",
+  "guard": "This is a demo with invented people. Thresholds are simplified. It is not medical advice. The AI suggests, a person decides.",
+  "open": "Open",
+  "forClinician": "For the clinician",
+  "forPatient": "For the patient",
+  "about": "About the demo",
+  "desc": {
+    "patients": "Patient list and records",
+    "rules": "Versioned clinical rules",
+    "audit": "Everything that happened, newest first",
+    "my-pathway": "Your pathway, calmly",
+    "requirements": "Requirements and their acceptance tests"
+  }
+}

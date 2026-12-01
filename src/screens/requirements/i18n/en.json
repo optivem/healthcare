@@ -1,0 +1,8 @@
+{
+  "lead": "Every requirement of this demo and the acceptance tests that prove it.",
+  "guard": "Each test starts with its requirement ID; the list is generated from docs/requirements.md.",
+  "plan": {
+    "list": "Requirements grouped by area, each with its acceptance tests",
+    "gaps": "Requirements without a test stand out"
+  }
+}

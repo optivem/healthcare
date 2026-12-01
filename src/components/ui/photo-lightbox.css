@@ -1,0 +1,24 @@
+/* PhotoThumb: a larger photo tile that opens a small lightbox. */
+.photo-thumb {
+  display: flex; align-items: flex-end; width: 100%; min-width: 0; min-height: var(--t-tap); aspect-ratio: 4 / 3; padding: 8px; margin: 0;
+  border: 1px solid var(--t-border); border-radius: 8px; background: var(--t-neutral-bg) center / cover no-repeat; color: var(--t-ink);
+  font: inherit; font-size: 13px; line-height: 1.25; text-align: left; cursor: zoom-in;
+}
+.photo-thumb:hover { border-color: var(--t-primary); }
+.photo-thumb:focus-visible { outline: 2px solid var(--t-primary); outline-offset: 2px; }
+.photo-cap { max-width: 100%; padding: 2px 6px; border-radius: var(--t-radius-chip); background: var(--t-surface); color: var(--t-ink); overflow-wrap: anywhere; }
+
+.ui-dialog.photo-lightbox { width: min(960px, calc(100vw - 16px)); max-height: calc(100vh - 16px); padding: 8px 12px 12px; }
+.photo-lightbox-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.photo-lightbox-title { margin: 0; font-size: 16px; min-width: 0; overflow-wrap: anywhere; }
+.photo-lightbox-close {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--t-tap); height: var(--t-tap); padding: 0;
+  border: 1px solid var(--t-border); border-radius: var(--t-radius-btn); background: var(--t-surface); color: var(--t-ink); font-size: 26px; line-height: 1; cursor: pointer;
+}
+.photo-lightbox-close:hover { background: var(--t-primary-subtle); }
+.photo-lightbox-close:focus-visible { outline: 2px solid var(--t-primary); outline-offset: 2px; }
+.photo-lightbox-img { display: block; width: 100%; max-height: calc(100vh - 90px); object-fit: contain; border-radius: 8px; }
+.photo-lightbox-tile {
+  display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 4 / 3; max-height: calc(100vh - 90px); padding: 16px;
+  border-radius: 8px; background: var(--t-neutral-bg); color: var(--t-muted); font-size: 18px; text-align: center; overflow-wrap: anywhere;
+}

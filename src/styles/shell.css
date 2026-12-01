@@ -1,0 +1,101 @@
+/* App shell: top bar + drawer on phones; from 900px a left sidebar and a slim bar at the top right of the content (role, language,
+   theme). Chrome is dark graphite with the yellow accent line. */
+.shell { min-height: 100vh; --bottombar-h: calc(var(--t-tap) + 3px + env(safe-area-inset-bottom, 0px)); padding-bottom: var(--bottombar-h); }
+
+/* Bottom bar on phones: Home and the three areas (an area opens the drawer at that area). Above the sticky action (z 15), below the drawer. */
+.bottombar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 16; display: flex; padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--t-chrome); color: var(--t-chrome-ink); border-top: 3px solid var(--t-accent); }
+.bb-tab { flex: 1; min-width: 0; min-height: var(--t-tap); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 2px; font: inherit; font-size: 11px; line-height: 1.1; color: var(--t-chrome-muted); background: none; border: 0; border-top: 3px solid transparent; margin-top: -3px; text-decoration: none; cursor: pointer; transition: background-color .15s ease; }
+.bb-tab svg { width: 22px; height: 22px; flex: none; }
+.bb-tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bb-tab:hover { background: var(--t-chrome-hover); color: var(--t-chrome-ink); }
+.bb-tab:active { background: var(--t-chrome-active); }
+.bb-tab[aria-current] { color: var(--t-chrome-ink); font-weight: 700; }
+.bb-tab[aria-current] svg { color: var(--t-accent); }
+.bb-tab:focus-visible { outline: 2px solid var(--t-accent); outline-offset: -3px; }
+
+.topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: var(--t-chrome); color: var(--t-chrome-ink); border-bottom: 3px solid var(--t-accent); }
+
+.brand { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; color: inherit; text-decoration: none; }
+.brand:hover { color: inherit; }
+/* Narrow phones: the top bar holds the role badge and three language buttons, so the brand drops the legal form (up to 519px)
+   and below 420px shows only its mark; the name stays for screen readers and is in the drawer. */
+.brand-short { display: none; }
+@media (max-width: 519px) { .topbar .brand-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .topbar .brand-short { display: inline; } }
+@media (max-width: 419px) { .topbar .brand-short { display: none; } }
+.brand-mark { flex: none; width: 18px; height: 18px; border-radius: 50% 50% 50% 6px; background: var(--t-accent); }
+.brand-name { font-weight: 700; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.icon-btn { min-width: var(--t-tap); min-height: var(--t-tap); display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: var(--t-radius-btn); background: transparent; color: var(--t-chrome-ink); font-size: 20px; }
+.icon-btn:hover { background: var(--t-chrome-hover); }
+.icon-btn svg { width: 22px; height: 22px; }
+
+.toggles { display: flex; align-items: center; gap: 4px; flex: none; }
+.segmented { display: inline-flex; border: 1px solid var(--t-chrome-muted); border-radius: var(--t-radius-btn); overflow: hidden; }
+.segmented button { min-width: var(--t-tap); min-height: var(--t-tap); border: 0; background: transparent; color: var(--t-chrome-ink); font-weight: 600; font-size: 14px; }
+.segmented button[aria-pressed="true"] { background: var(--t-accent); color: var(--t-on-accent); }
+
+.sidebar { display: none; }
+.sidebar-brand { flex: none; padding: 16px; border-bottom: 3px solid var(--t-accent); }
+
+.nav { display: flex; flex-direction: column; padding: 8px; }
+.nav-group { margin-top: 12px; }
+.nav-group-title { display: flex; align-items: center; gap: 8px; padding: 4px 12px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--t-chrome-muted); }
+.nav-link { display: flex; align-items: center; min-height: var(--t-tap); padding: 0 12px; border-radius: var(--t-radius-btn); border-left: 3px solid transparent; color: var(--t-chrome-ink); text-decoration: none; overflow-wrap: anywhere; hyphens: auto; }
+.nav-link:hover { background: var(--t-chrome-hover); color: var(--t-chrome-ink); }
+.nav-link.active { background: var(--t-chrome-active); border-left-color: var(--t-accent); font-weight: 600; }
+/* Line icons (lucide-react) next to the text, decorative; the active link's icon takes the accent. */
+.nav-link { gap: 10px; }
+.nav-ico { flex: none; width: 18px; height: 18px; stroke-width: 1.75; color: var(--t-chrome-muted); }
+.nav-group-title .nav-ico { width: 14px; height: 14px; }
+.nav-link.active .nav-ico { color: var(--t-accent); }
+/* Press states (CSS transitions only; off under prefers-reduced-motion, see base.css). */
+.nav-link, .icon-btn, .segmented button { transition: background-color .15s ease, transform .1s ease; }
+.nav-link:active, .icon-btn:active { background: var(--t-chrome-active); }
+.icon-btn:active, .segmented button:active { transform: scale(.94); }
+
+.drawer-backdrop { position: fixed; inset: 0; z-index: 20; background: rgba(0, 0, 0, .5); }
+.drawer { position: fixed; z-index: 21; top: 0; bottom: 0; left: 0; width: min(300px, 85vw); overflow-y: auto; background: var(--t-chrome); color: var(--t-chrome-ink); }
+/* The drawer slides in from the left over a fading backdrop; Radix waits for the closing animation before it unmounts. */
+.drawer[data-state="open"] { animation: drawer-in .22s cubic-bezier(.2, .8, .2, 1); }
+.drawer[data-state="closed"] { animation: drawer-out .16s ease-in forwards; }
+.drawer-backdrop[data-state="open"] { animation: backdrop-in .22s ease; }
+.drawer-backdrop[data-state="closed"] { animation: backdrop-out .16s ease-in forwards; }
+@keyframes drawer-in { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes drawer-out { from { transform: none; } to { transform: translateX(-100%); } }
+@keyframes backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px 6px 16px; border-bottom: 3px solid var(--t-accent); }
+.drawer-head h2 { margin: 0; font-size: 16px; min-width: 0; }
+
+.content { min-width: 0; }
+.deskbar { display: none; }
+
+@media (min-width: 900px) {
+  .topbar, .drawer-backdrop, .drawer, .bottombar { display: none; }
+  .shell { padding-bottom: 0; --bottombar-h: 0px; }
+  .sidebar { position: fixed; top: 0; bottom: 0; left: 0; width: 248px; display: flex; flex-direction: column; overflow-y: auto; background: var(--t-chrome); color: var(--t-chrome-ink); }
+  .content { margin-left: 248px; }
+  .deskbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 6px 40px; background: var(--t-chrome); color: var(--t-chrome-ink); border-bottom: 3px solid var(--t-accent); }
+  .content main { padding: 32px 40px 48px; }
+}
+
+/* Role picker: a native select. Compact in the phone top bar (initials badge, the select laid over it); full in the desktop bar
+   (badge + visible select). */
+.role-pick { position: relative; display: inline-flex; flex: none; }
+.role-pick select { font: inherit; color: var(--t-chrome-ink); background: var(--t-chrome); border: 1px solid var(--t-chrome-muted); border-radius: var(--t-radius-btn); min-height: var(--t-tap); }
+.role-pick.compact { width: var(--t-tap); height: var(--t-tap); align-items: center; justify-content: center; }
+.role-pick.compact select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.role-badge { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--t-accent); font-size: 13px; font-weight: 700; letter-spacing: .02em; }
+.role-pick.compact:hover .role-badge { background: var(--t-chrome-hover); }
+.role-pick.compact:focus-within { outline: 2px solid var(--t-accent); outline-offset: 2px; border-radius: var(--t-radius-btn); }
+.role-pick.full { align-items: center; gap: 8px; min-width: 0; }
+.role-pick.full select { max-width: 320px; min-width: 0; padding: 0 8px; cursor: pointer; }
+.role-pick.full select:focus-visible { outline: 2px solid var(--t-accent); outline-offset: 2px; }
+
+.reset-row { padding: 0 16px 16px; display: flex; justify-content: flex-end; }
+@media (min-width: 900px) { .reset-row { padding: 0 40px 24px; } }
+
+/* Patient picker next to the role picker (only while the role is patient). Narrow on phones. */
+.role-group { display: inline-flex; align-items: center; gap: 6px; min-width: 0; flex: none; }
+.patient-select { font: inherit; color: var(--t-chrome-ink); background: var(--t-chrome); border: 1px solid var(--t-chrome-muted); border-radius: var(--t-radius-btn); min-height: var(--t-tap); max-width: 104px; min-width: 0; padding: 0 6px; cursor: pointer; }
+@media (min-width: 900px) { .patient-select { max-width: 220px; padding: 0 8px; } }

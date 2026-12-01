@@ -1,0 +1,11 @@
+{
+  "lead": "Every patient, their current stage and what comes next.",
+  "guard": "Invented patients. The AI suggests, the clinician decides. Not medical advice.",
+  "plan": {
+    "list": "Patient list sorted by open flags, then next date",
+    "record": "Patient record: stage, longitudinal timeline, labs with trend chart, scans, treatment history",
+    "flags": "Open flags with rule, version, value and date; acknowledge with a note",
+    "advance": "Move to the next stage only when the current one is done",
+    "summary": "AI summary draft: approve, edit or reject"
+  }
+}

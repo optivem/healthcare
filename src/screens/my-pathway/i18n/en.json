@@ -1,0 +1,9 @@
+{
+  "lead": "Where you are in your care and what comes next.",
+  "guard": "Written by your care team. Your doctor decides, not the AI. Demo, not medical advice.",
+  "plan": {
+    "stages": "The six stages and where you are",
+    "next": "What comes next and when, in plain language",
+    "summary": "Your approved summary, once your doctor has approved it"
+  }
+}

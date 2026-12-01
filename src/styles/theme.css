@@ -1,0 +1,43 @@
+/* Design tokens. Calm and clinical: soft teal and blue surfaces, deep teal for actions, one warm amber accent.
+   Every rule in the app uses these --t-* tokens, so a screen works in light and dark without its own colours.
+   The theme is chosen by <html data-theme="light|dark"> (src/lib/prefs.ts). */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --t-primary: #0f5c6e; --t-primary-hover: #0b4655; --t-primary-subtle: #e3f1f4; --t-on-primary: #ffffff;
+  --t-accent: #f2b872; --t-on-accent: #1d2a30;
+  --cta-bg: var(--t-primary); --cta-fg: var(--t-on-primary); --cta-hover: var(--t-primary-hover);
+  --link: #0f5c6e; --link-hover: #0b4655;
+  --t-ink: #1a2a30; --t-ink-2: #34484f; --t-muted: #52666d;
+  --t-bg: #f3f8f9; --t-surface: #ffffff; --t-border: #cfdde1;
+  --t-success: #1d6b4a; --t-success-bg: #e6f4ee;
+  --t-danger: #a3352b; --t-danger-bg: #fbecea;
+  --t-info: #1f5b86; --t-info-bg: #e5f0f8;
+  --t-warn: #8a5a12; --t-warn-bg: #fbf1de;
+  --t-neutral: #3e5159; --t-neutral-bg: #e3eaec;
+  /* Side bar, top bar and drawer: always deep teal, with the amber accent line. */
+  --t-chrome: #0f3b4a; --t-chrome-ink: #f3f8f9; --t-chrome-muted: #9fbac2; --t-chrome-active: #15586b; --t-chrome-hover: rgba(255, 255, 255, .08);
+  --t-radius-card: 10px; --t-radius-btn: 8px; --t-radius-chip: 6px;
+  --t-shadow-1: 0 1px 2px rgba(15, 59, 74, .08);
+  --t-row-h: 44px; --t-row-hover: #eaf3f5; --t-head-bg: var(--t-surface);
+  --t-tap: 44px;
+  --t-font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --t-mono: ui-monospace, "SF Mono", Consolas, monospace;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --t-primary: #5fb8c9; --t-primary-hover: #8dd0dd; --t-primary-subtle: #12333d; --t-on-primary: #08181d;
+  --t-accent: #f2b872; --t-on-accent: #1d2a30;
+  --link: #8dd0dd; --link-hover: #b5e2ea;
+  --t-ink: #e8f1f3; --t-ink-2: #c3d4d9; --t-muted: #98b0b8;
+  --t-bg: #0e1a1f; --t-surface: #152730; --t-border: #2b4651;
+  --t-success: #74d3a4; --t-success-bg: #12291f;
+  --t-danger: #f0958a; --t-danger-bg: #3a1e1b;
+  --t-info: #8cc4ea; --t-info-bg: #13303f;
+  --t-warn: #f2b872; --t-warn-bg: #33270f;
+  --t-neutral: #c3d4d9; --t-neutral-bg: #25414b;
+  --t-chrome: #0a2530; --t-chrome-ink: #e8f1f3; --t-chrome-muted: #98b0b8; --t-chrome-active: #15586b;
+  --t-shadow-1: 0 1px 2px rgba(0, 0, 0, .4);
+  --t-row-hover: #1c3540;
+}
