@@ -12,7 +12,8 @@
     "test:smoke": "playwright test tests/smoke.spec.ts",
     "test:acceptance": "playwright test tests/acceptance",
     "trace": "node scripts/trace.mjs",
-    "portfolio-shots": "node scripts/portfolio-shots.mjs"
+    "portfolio-shots": "node scripts/portfolio-shots.mjs",
+    "benchmark-shots": "node scripts/benchmark-shots.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.3.1",

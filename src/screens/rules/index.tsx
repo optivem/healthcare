@@ -6,7 +6,6 @@ import { langOf } from "@/i18n";
 import { AccessDenied } from "@/components/AccessDenied";
 import { Button } from "@/components/ui/button";
 import { PageHead } from "@/module-template/PageHead";
-import { ResponsibleAiNote } from "@/module-template/ResponsibleAiNote";
 import { StackTable } from "@/module-template/StackTable";
 import { moduleRoutes } from "@/module-template/moduleRoutes";
 import { ClinicScreen } from "@/lib/useClinic";
@@ -30,7 +29,6 @@ function Rules() {
         <>
           <main>
             <PageHead slug="rules" lead={t("lead")} />
-            <ResponsibleAiNote small>{t("guard")}</ResponsibleAiNote>
             <p className="disclaimer" data-testid="rules-disclaimer">{t("disclaimer")}</p>
             <p className="inline-note rules-never">{t("never")}</p>
             {RULE_IDS.map((id) => <RuleCard key={id} db={db} ruleId={id} update={(f) => update(f)} />)}
