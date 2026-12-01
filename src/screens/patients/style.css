@@ -1,0 +1,43 @@
+/* Patient list and record. Tokens only. */
+.pl-link { display: inline-flex; align-items: center; min-height: var(--t-tap); font-weight: 600; }
+.stage-now { margin: 0 0 8px; font-size: 18px; }
+.stage-now b { font-size: 20px; }
+.next-step { margin: 8px 0 0; overflow-wrap: anywhere; }
+.advance-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
+.stepper { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
+.stepper li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--t-border); border-radius: 99px; font-size: 13px; color: var(--t-muted); background: var(--t-surface); }
+.stepper li i { font-style: normal; }
+.stepper li[data-state="done"] { border-color: var(--t-success); color: var(--t-success); }
+.stepper li[data-state="current"] { border-color: var(--t-primary); background: var(--t-primary-subtle); color: var(--t-ink); font-weight: 600; }
+
+.flag-list, .lab-list, .scan-list, .dose-list, .timeline, .summary-sources { list-style: none; margin: 0; padding: 0; }
+.flag-item { border: 1px solid var(--t-border); border-left: 4px solid var(--t-accent); border-radius: var(--t-radius-card); padding: 12px; margin: 0 0 10px; }
+.flag-item.acked { border-left-color: var(--t-success); }
+.flag-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.flag-title { margin: 6px 0; overflow-wrap: anywhere; }
+.flag-facts { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0 0 8px; }
+.flag-facts div { display: flex; gap: 6px; }
+.flag-facts dt { color: var(--t-muted); }
+.flag-facts dd { margin: 0; font-weight: 600; }
+.flag-ack { display: grid; gap: 8px; max-width: 520px; }
+.flag-ack .btn { justify-self: start; }
+
+.lab-trend { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 8px 0 12px; }
+.lab-list li { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; padding: 8px 0; border-top: 1px solid var(--t-border); }
+.scan-list li { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-start; }
+.scan-list p { margin: 0 0 4px; }
+.scan-img { display: block; width: 100%; max-width: 280px; height: auto; flex: none; }
+.dose-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 8px 0; border-top: 1px solid var(--t-border); }
+
+.timeline li { padding: 10px 0; border-top: 1px solid var(--t-border); }
+.timeline li:first-child { border-top: 0; }
+.timeline p { margin: 4px 0 0; overflow-wrap: anywhere; }
+.tl-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+
+.summary-text { margin: 8px 0; overflow-wrap: anywhere; }
+.summary-meta { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 8px 0 12px; }
+.summary-meta > div { min-width: 0; flex: 1 1 220px; }
+.summary-sources { font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+.summary-sources li { padding: 2px 8px; border: 1px solid var(--t-border); border-radius: var(--t-radius-chip); }
+.small-h { font-size: 14px; margin: 0 0 6px; color: var(--t-muted); }
+.summary-conf { display: grid; gap: 6px; align-content: start; max-width: 260px; }

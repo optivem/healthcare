@@ -86,6 +86,7 @@ test('[REQ-PATH-3] a dose change keeps the patient in follow-up and schedules th
 test('[REQ-PATH-4] visits and stage changes join one record, newest first, with who and when', async ({ page }) => {
   await openRecord(page, 'p2');
   const entries = page.getByTestId('record-timeline').getByTestId('timeline-entry');
+  await expect(entries.first()).toBeVisible(); // wait for the record to load before counting
   const before = await entries.count();
   await addVisit(page, 'Feeling a little better.');
   await expect(entries).toHaveCount(before + 1);

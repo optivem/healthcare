@@ -1,11 +1,148 @@
 {
   "lead": "Every patient, their current stage and what comes next.",
   "guard": "Invented patients. The AI suggests, the clinician decides. Not medical advice.",
-  "plan": {
-    "list": "Patient list sorted by open flags, then next date",
-    "record": "Patient record: stage, longitudinal timeline, labs with trend chart, scans, treatment history",
-    "flags": "Open flags with rule, version, value and date; acknowledge with a note",
-    "advance": "Move to the next stage only when the current one is done",
-    "summary": "AI summary draft: approve, edit or reject"
+  "list": {
+    "title": "Patient list",
+    "name": "Patient",
+    "age": "Age",
+    "stage": "Stage",
+    "next": "Next step",
+    "date": "Date",
+    "flags": "Open flags",
+    "flagsWord": "open flags",
+    "sortNote": "Sorted by open flags, then by next date."
+  },
+  "record": {
+    "back": "All patients",
+    "notFound": "There is no such patient.",
+    "age": "{{age}} years",
+    "stage": "Current stage",
+    "since": "since",
+    "advance": "Next stage",
+    "stableNote": "Stable: an annual review from here on.",
+    "nextStep": "Next step",
+    "nextLab": "Next lab"
+  },
+  "missing": {
+    "visit": "Missing: a recorded visit with symptoms and history.",
+    "labs": "Missing: TSH and free T4 results.",
+    "scan": "Missing: a recorded ultrasound scan (nodules or none).",
+    "decision": "Missing: the treatment decision.",
+    "followups": "Missing: two follow-ups in a row with TSH in range and no dose change."
+  },
+  "state": {
+    "done": "Done",
+    "current": "Now",
+    "upcoming": "Later"
+  },
+  "actions": {
+    "title": "Record something",
+    "visit": "Add visit",
+    "lab": "Add lab result",
+    "scan": "Add ultrasound",
+    "decision": "Treatment decision",
+    "dose": "Adjust dose"
+  },
+  "form": {
+    "notes": "Notes (symptoms, history)",
+    "date": "Date",
+    "tsh": "TSH (mIU/L)",
+    "ft4": "Free T4 (pmol/L)",
+    "noduleMm": "Nodule size (mm)",
+    "tirads": "TI-RADS category",
+    "noNodules": "No nodules",
+    "decision": "Decision",
+    "kind": {
+      "levothyroxine": "Start levothyroxine",
+      "watch": "Watch and wait",
+      "biopsy": "Refer for biopsy"
+    },
+    "dose": "Dose (µg per day)",
+    "save": "Save",
+    "cancel": "Cancel",
+    "append": "Entries are added to the record; nothing is overwritten or deleted."
+  },
+  "flags": {
+    "title": "Flags",
+    "none": "No flags on this record.",
+    "value": "Value",
+    "threshold": "Threshold",
+    "date": "Date",
+    "open": "Open",
+    "acknowledged": "Acknowledged",
+    "note": "Note",
+    "ack": "Acknowledge",
+    "ackNote": "Note: {{note}}"
+  },
+  "timeline": {
+    "title": "Record, newest first",
+    "by": "By",
+    "when": "When",
+    "kind": {
+      "visit": "Visit",
+      "lab": "Lab",
+      "scan": "Ultrasound",
+      "treatment": "Treatment",
+      "stage-change": "Stage",
+      "flag": "Flag",
+      "summary": "Summary"
+    },
+    "lab": "TSH {{tsh}} mIU/L, free T4 {{ft4}} pmol/L",
+    "stage": "Stage changed: {{from}} → {{to}}",
+    "flag": "Flag {{rule}} v{{version}} raised: {{value}} (threshold {{threshold}})"
+  },
+  "labs": {
+    "title": "Lab results",
+    "range": "Reference range: TSH {{tshMin}}–{{tshMax}} {{tshUnit}}, free T4 {{ft4Min}}–{{ft4Max}} {{ft4Unit}}",
+    "trend": "Trend of {{name}} with the reference range",
+    "tsh": "TSH",
+    "ft4": "Free T4",
+    "high": "High",
+    "low": "Low",
+    "ok": "In range",
+    "none": "No lab results yet.",
+    "band": "reference"
+  },
+  "scans": {
+    "title": "Ultrasound scans",
+    "none": "No scans yet.",
+    "image": "Ultrasound drawing of the thyroid: {{findings}}",
+    "note": "Schematic drawing with invented findings, not a real scan.",
+    "nodule": "{{mm}} mm · TI-RADS {{n}}"
+  },
+  "treatment": {
+    "title": "Treatment: dose over time",
+    "none": "No dose yet.",
+    "perDay": "per day"
+  },
+  "summary": {
+    "title": "AI record summary",
+    "note": "The text is pre-written and template-generated in your browser. No real AI is called.",
+    "status": {
+      "none": "No summary yet",
+      "draft": "Draft, not yet approved",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "outdated": "Out of date"
+    },
+    "outdated": "The record has new entries since this summary was made. A new draft is needed.",
+    "used": "Record entries used",
+    "confidence": "Confidence",
+    "approve": "Approve",
+    "edit": "Edit, then approve",
+    "reject": "Reject",
+    "editLabel": "Summary text (used in both languages)",
+    "editSave": "Save and approve",
+    "reason": "Reason for rejecting",
+    "rejectConfirm": "Reject draft",
+    "rejectedWhy": "Rejected: {{reason}}",
+    "request": "Ask the AI for a new draft",
+    "patientSees": "Only the approved version reaches the patient.",
+    "entry": {
+      "visit": "Visit {{date}}",
+      "lab": "Lab {{date}}",
+      "scan": "Ultrasound {{date}}",
+      "tr": "Treatment {{date}}"
+    }
   }
 }

@@ -20,6 +20,18 @@ npm run trace            # regenerate docs/traceability.md
 
 Set language, theme and who is using the app with a query string, for example `/?lang=sr&theme=dark&role=patient&patient=p4` (`lang` is `en` or `sr`; `role` is `clinician` or `patient`; `patient` is `p1` to `p7`).
 
+## Screens
+
+| Route | Who | What it shows |
+|---|---|---|
+| `/` | everyone | Home: the screens of the current role |
+| `/patients` | clinician | Patient list sorted by open flags, then next date |
+| `/patients/:id` | clinician | Record: stage and next stage, flags, AI summary, labs with trend chart, ultrasound drawings, doses, timeline |
+| `/rules` | clinician | Versioned rules; publish a new version |
+| `/audit` | clinician | Every event, filtered by patient and rule |
+| `/my-pathway` | patient | The six stages, what comes next, the approved summary |
+| `/requirements` | everyone | Requirements and their acceptance tests |
+
 ## How it is built
 
 - `src/screens/<slug>/`: one folder per screen, discovered as the route `/<slug>` (`patients` also serves `/patients/:id`).

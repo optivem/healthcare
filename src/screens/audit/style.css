@@ -1,0 +1,8 @@
+.audit-filters { max-width: 640px; margin-bottom: 8px; }
+.audit-list { list-style: none; margin: 0; padding: 0; }
+.audit-list li { padding: 10px 0; border-top: 1px solid var(--t-border); overflow-wrap: anywhere; }
+.audit-list li:first-child { border-top: 0; }
+.audit-list p { margin: 4px 0 0; }
+.au-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.au-ctx { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.au-change { font-variant-numeric: tabular-nums; }

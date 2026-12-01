@@ -28,3 +28,6 @@ export const DISCLAIMER: Text = {
   en: "Demo with invented people and simplified thresholds. Not medical advice.",
   sr: "Демо са измишљеним особама и поједностављеним границама. Није медицински савет.",
 };
+
+/** The name of a stage (English and Serbian). */
+export const stageName = (n: number): Text => STAGES.find((s) => s.id === n)?.name ?? { en: "", sr: "" };

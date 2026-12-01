@@ -70,8 +70,8 @@ test('[REQ-PV-4] a patient sees only their own record', async ({ page }) => {
     await asPatient(page, 'p1', path);
     await expect(page.getByTestId('patient-list')).toHaveCount(0);
     await expect(page.getByTestId('record-timeline')).toHaveCount(0);
-    await expect(page.locator('body')).not.toContainText('Milica');
-    await expect(page.locator('body')).not.toContainText('Marko Nikolić');
+    await expect(page.locator('main')).not.toContainText('Milica'); // main: the role picker in the top bar lists every sample patient
+    await expect(page.locator('main')).not.toContainText('Marko Nikolić');
   }
 });
 
@@ -79,5 +79,5 @@ test('[REQ-PV-4] switching the patient switches the whole view', async ({ page }
   await asPatient(page, 'p1');
   await page.getByTestId('deskbar').getByTestId('patient-select-side').selectOption('p6');
   await expect(page.getByTestId('pathway-patient-name')).toHaveText('Dragana Pavlović');
-  await expect(page.locator('body')).not.toContainText('Ana Petrović');
+  await expect(page.locator('main')).not.toContainText('Ana Petrović'); // main: the patient picker lists every sample patient
 });

@@ -1,8 +1,30 @@
 {
   "lead": "The clinical rules, their versions and when each version is valid.",
   "guard": "Simplified, invented thresholds. A new version never changes old flags. Not medical advice.",
-  "plan": {
-    "versions": "Every rule with all versions, threshold, valid-from date and who published it",
-    "publish": "Publish a new version; versions are never edited"
+  "disclaimer": "Simplified, invented thresholds. Not medical advice.",
+  "never": "Published versions are never edited. A change publishes a new version; flags already raised keep the version that raised them.",
+  "col": {
+    "id": "Rule",
+    "version": "Version",
+    "threshold": "Threshold",
+    "validFrom": "Valid from",
+    "by": "Published by"
+  },
+  "op": {
+    "above": "above",
+    "below": "below",
+    "atLeast": "at least",
+    "within": "within"
+  },
+  "unit": {
+    "weeks": "weeks"
+  },
+  "publish": {
+    "open": "Publish a new version",
+    "threshold": "New threshold ({{unit}})",
+    "validFrom": "Valid from",
+    "save": "Publish version",
+    "errorDate": "The new version must be valid from a date after {{date}}.",
+    "errorThreshold": "Enter a threshold above 0."
   }
 }

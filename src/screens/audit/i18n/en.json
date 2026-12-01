@@ -1,8 +1,26 @@
 {
   "lead": "Everything that happened to rules, flags, stages and summaries, newest first.",
   "guard": "Nothing here can be changed or deleted.",
-  "plan": {
-    "trail": "Every entry with time, who, what and before → after",
-    "filters": "Filter by patient and by rule"
+  "filter": {
+    "patient": "Patient",
+    "rule": "Rule",
+    "all": "All",
+    "allRules": "All rules",
+    "allPatients": "All patients"
+  },
+  "count": "{{count}} entries",
+  "none": "No entries for this filter.",
+  "before": "Before",
+  "after": "After",
+  "kind": {
+    "rule-published": "Rule published",
+    "flag-raised": "Flag raised",
+    "flag-acknowledged": "Flag acknowledged",
+    "stage-changed": "Stage change",
+    "record-entry": "Record entry",
+    "summary-drafted": "Summary drafted",
+    "summary-approved": "Summary approved",
+    "summary-edited": "Summary edited",
+    "summary-rejected": "Summary rejected"
   }
 }

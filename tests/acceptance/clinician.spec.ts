@@ -43,6 +43,7 @@ test('[REQ-CW-1] the list is sorted by open flags, then by next date', async ({ 
     .sort((a, b) => openFlags(b.id) - openFlags(a.id) || a.next.date.localeCompare(b.next.date))
     .map((p) => p.id);
   await asClinician(page, '/patients');
+  await expect(page.getByTestId('patient-list')).toBeVisible(); // wait for the data before reading the order
   const ids = await page.locator('[data-testid^="patient-row-"]').evaluateAll((els) => els.map((e) => (e.getAttribute('data-testid') ?? '').replace('patient-row-', '')));
   expect(ids).toEqual(expected); // p4, p6, p2, p3, p5, p1, p7
 });
@@ -56,6 +57,7 @@ test('[REQ-CW-1] a row opens the patient record', async ({ page }) => {
 
 test('[REQ-CW-2] the record has a timeline of visits, labs, scans and stage changes', async ({ page }) => {
   await openRecord(page, 'p3');
+  await expect(page.getByTestId('timeline-entry').first()).toBeVisible(); // wait for the data before reading the entries
   const kinds = await page.getByTestId('timeline-entry').evaluateAll((els) => [...new Set(els.map((e) => e.getAttribute('data-kind')))]);
   for (const k of ['visit', 'lab', 'scan', 'stage-change']) expect(kinds).toContain(k);
 });

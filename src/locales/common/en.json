@@ -57,5 +57,13 @@
     "patient": "Patient",
     "ai": "AI assistant",
     "system": "System (rule)"
-  }
+  },
+  "access": {
+    "title": "This page is for the clinician",
+    "text": "As a patient you can see your own pathway.",
+    "link": "Go to my pathway"
+  },
+  "disclaimer": "Invented data, simplified thresholds. Not medical advice.",
+  "save": "Save",
+  "cancel": "Cancel"
 }

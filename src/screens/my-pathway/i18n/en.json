@@ -1,9 +1,16 @@
 {
   "lead": "Where you are in your care and what comes next.",
   "guard": "Written by your care team. Your doctor decides, not the AI. Demo, not medical advice.",
-  "plan": {
-    "stages": "The six stages and where you are",
-    "next": "What comes next and when, in plain language",
-    "summary": "Your approved summary, once your doctor has approved it"
-  }
+  "preview": "You are viewing this as the clinician. This is what the patient sees.",
+  "stages": "Your six stages",
+  "state": {
+    "done": "Done",
+    "current": "You are here",
+    "upcoming": "Coming up"
+  },
+  "next": "What comes next",
+  "summary": "Summary from your doctor",
+  "summaryDate": "Approved by your doctor on {{date}}",
+  "noSummary": "Your summary is not ready yet. Your doctor will add it after looking at your record.",
+  "notFound": "We could not find your record."
 }

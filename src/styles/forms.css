@@ -1,0 +1,20 @@
+/* Forms shared by the screens: labelled fields at 44px, inline action rows. Only --t-* tokens. */
+.form { display: grid; gap: 12px; max-width: 520px; }
+.form-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.form-row > .field { flex: 1 1 140px; min-width: 0; }
+.field { display: grid; gap: 4px; margin: 0; min-width: 0; }
+.field > span { font-size: 14px; font-weight: 600; }
+.field > small { color: var(--t-muted); font-size: 13px; }
+.form :is(input[type="text"], input[type="number"], input[type="date"], select, textarea), select.filter-select, input.filter-select {
+  width: 100%; max-width: 100%; min-height: var(--t-tap); padding: 8px 12px; border: 1px solid var(--t-border); border-radius: var(--t-radius-btn);
+  background: var(--t-surface); color: var(--t-ink); font: inherit;
+}
+.form textarea { min-height: 120px; resize: vertical; }
+.form :is(input, select, textarea):disabled { opacity: .55; }
+.check { display: flex; align-items: center; gap: 10px; min-height: var(--t-tap); font-weight: 600; }
+.check input { width: 22px; height: 22px; margin: 0; accent-color: var(--t-primary); }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.form-error { color: var(--t-danger); font-size: 14px; margin: 0; }
+.inline-note { margin: 0; font-size: 14px; color: var(--t-muted); }
+.disclaimer { margin: 0 0 16px; font-size: 14px; color: var(--t-ink-2); background: var(--t-warn-bg); border-radius: var(--t-radius-btn); padding: 8px 12px; }
+.chart { display: block; width: 100%; height: auto; }

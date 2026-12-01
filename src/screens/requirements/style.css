@@ -1,0 +1,9 @@
+.req-list, .req-tests { list-style: none; margin: 0; padding: 0; }
+.req-list > li { padding: 12px 0; border-top: 1px solid var(--t-border); }
+.req-list > li:first-child { border-top: 0; padding-top: 0; }
+.req-list p { margin: 6px 0; overflow-wrap: anywhere; }
+.req-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.req-tests { font-size: 14px; color: var(--t-ink-2); }
+.req-tests li { padding: 2px 0; overflow-wrap: anywhere; }
+.req-gaps { border-left: 4px solid var(--t-accent); }
+.req-gaps ul { margin: 0; padding-left: 20px; }
