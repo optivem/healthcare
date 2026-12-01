@@ -5,6 +5,7 @@ import { langOf } from "@/i18n";
 import { PageHead } from "@/module-template/PageHead";
 import { ResponsibleAiNote } from "@/module-template/ResponsibleAiNote";
 import { EmptyState } from "@/module-template/EmptyState";
+import { SeverityTag } from "@/module-template/SeverityTag";
 import { moduleRoutes } from "@/module-template/moduleRoutes";
 import { ClinicScreen } from "@/lib/useClinic";
 import { useRole } from "@/lib/useRole";
@@ -61,6 +62,7 @@ function Audit() {
                         <span className="tag info">{t(`kind.${a.kind}`)}</span>
                         <time className="mono" data-testid="audit-time" dateTime={a.at}>{a.at.slice(0, 10)} {a.at.slice(11, 16)}</time>
                         <span className="muted small" data-testid="audit-by">{who(a.by)}</span>
+                        {a.severity && <SeverityTag severity={a.severity} testId="audit-severity" />}
                       </div>
                       <p className="au-what" data-testid="audit-what">{a.what[lang]}</p>
                       {(a.patientId || a.ruleId) && (

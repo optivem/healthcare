@@ -65,5 +65,10 @@
   },
   "disclaimer": "Invented data, simplified thresholds. Not medical advice.",
   "save": "Save",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "severity": {
+    "info": "Info",
+    "warning": "Warning",
+    "urgent": "Urgent"
+  }
 }

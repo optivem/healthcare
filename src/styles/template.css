@@ -228,3 +228,6 @@ table.stack-table.st-list :is(.st-act, .st-note, .st-amount, .st-date, .st-statu
 .tile .hm-ico svg { width: 22px; height: 22px; }
 .tile-text { display: flex; flex-direction: column; min-width: 0; }
 .tile-text small { font-weight: 400; color: var(--t-muted); overflow-wrap: anywhere; }
+/* Breadcrumb in the eyebrow of a detail page (PageHead `crumb`): a 44px link back to the list. */
+.eyebrow .crumb a { display: inline-flex; align-items: center; min-height: var(--t-tap); color: var(--t-primary); text-decoration: underline; text-underline-offset: 3px; }
+.eyebrow:has(.crumb) { margin-bottom: 0; }

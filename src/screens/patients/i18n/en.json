@@ -10,7 +10,10 @@
     "date": "Date",
     "flags": "Open flags",
     "flagsWord": "open flags",
-    "sortNote": "Sorted by open flags, then by next date."
+    "sortNote": "Sorted by open flags, then by next date.",
+    "tsh": "Last TSH",
+    "noTsh": "No TSH yet",
+    "tshLink": "Last TSH {{value}} {{unit}}, {{status}}: open {{name}}'s lab trend"
   },
   "record": {
     "back": "All patients",
@@ -21,7 +24,8 @@
     "advance": "Next stage",
     "stableNote": "Stable: an annual review from here on.",
     "nextStep": "Next step",
-    "nextLab": "Next lab"
+    "nextLab": "Next lab",
+    "crumb": "Patients"
   },
   "missing": {
     "visit": "Missing: a recorded visit with symptoms and history.",
@@ -143,6 +147,36 @@
       "lab": "Lab {{date}}",
       "scan": "Ultrasound {{date}}",
       "tr": "Treatment {{date}}"
-    }
+    },
+    "jump": "Show {{entry}} in the record",
+    "noSource": "From the next appointment",
+    "noSourceEdited": "Written by the clinician",
+    "sentences": "Each sentence shows the record entries it came from. Tap one to see it in the record."
+  },
+  "urgent": {
+    "title_one": "{{count}} urgent open flag:",
+    "title_other": "{{count}} urgent open flags:",
+    "review": "Review flags"
+  },
+  "side": {
+    "title": "At a glance",
+    "stage": "Stage",
+    "flags": "Open flags",
+    "openFlags_one": "{{count}} open flag",
+    "openFlags_other": "{{count}} open flags",
+    "noFlags": "None",
+    "dose": "Current dose",
+    "noDose": "No dose yet",
+    "tsh": "Last TSH ({{date}})",
+    "ft4": "Last free T4",
+    "labs": "Labs",
+    "next": "Next",
+    "questions": "Patient"
+  },
+  "questions": {
+    "title": "The patient has questions",
+    "badge": "Has questions",
+    "note": "The patient tapped \"I have questions\" on these steps. Get in touch, then mark them answered.",
+    "done": "Mark questions answered"
   }
 }

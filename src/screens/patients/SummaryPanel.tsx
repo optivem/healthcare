@@ -5,13 +5,13 @@ import { langOf } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { ConfidenceChip, ConfidenceMeter } from "@/module-template/confidence";
 import { ResponsibleAiNote } from "@/module-template/ResponsibleAiNote";
-import { approveSummary, currentSummary, editAndApprove, rejectSummary, requestDraft, summaryStatus } from "./summary";
+import { approveSummary, currentSummary, editAndApprove, rejectSummary, requestDraft, sentencesOf, summaryStatus } from "./summary";
 
 const entryDate = (db: ClinicDb, id: string): string =>
   [...db.visits, ...db.labs, ...db.scans, ...db.treatments].find((e) => e.id === id)?.date ?? "";
 
 /** The AI summary of one record: a draft the clinician approves, edits then approves, or rejects with a reason (REQ-AI-1..3). */
-export function SummaryPanel({ db, patientId, update }: { db: ClinicDb; patientId: string; update: (f: (db: ClinicDb) => ClinicDb) => void }) {
+export function SummaryPanel({ db, patientId, update, onJump }: { db: ClinicDb; patientId: string; update: (f: (db: ClinicDb) => ClinicDb) => void; onJump: (entryId: string) => void }) {
   const { t, i18n } = useTranslation("patients");
   const lang = langOf(i18n.language);
   const [mode, setMode] = useState<"edit" | "reject" | null>(null);
@@ -33,7 +33,25 @@ export function SummaryPanel({ db, patientId, update }: { db: ClinicDb; patientI
       <ResponsibleAiNote small>{t("summary.note")}</ResponsibleAiNote>
       {s && status !== "rejected" && (
         <>
-          <p className="summary-text" data-testid="summary-text">{s.text[lang]}</p>
+          {/* Sentence by sentence, each with the record entries behind it; a tap jumps to the entry (REQ-AI-4). */}
+          <p className="muted small">{t("summary.sentences")}</p>
+          <ol className="summary-text" data-testid="summary-text">
+            {sentencesOf(s).map((x, i) => (
+              <li key={i} data-testid="summary-sentence" data-sources={x.sources.join(" ")}>
+                <span>{x.text[lang]}</span>
+                {x.sources.length > 0 ? (
+                  <span className="sent-sources">
+                    {x.sources.map((id) => (
+                      <button key={id} type="button" className="src-chip" data-testid="summary-sentence-source" data-entry={id}
+                        aria-label={t("summary.jump", { entry: t(`summary.entry.${kindOf(id)}`, { date: entryDate(db, id) }) })} onClick={() => onJump(id)}>
+                        {t(`summary.entry.${kindOf(id)}`, { date: entryDate(db, id) })}
+                      </button>
+                    ))}
+                  </span>
+                ) : <span className="sent-none">{t(s.edited ? "summary.noSourceEdited" : "summary.noSource")}</span>}
+              </li>
+            ))}
+          </ol>
           <div className="summary-meta">
             <div>
               <h3 className="as-h3 small-h">{t("summary.used")}</h3>

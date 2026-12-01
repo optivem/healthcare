@@ -17,6 +17,11 @@
 //   flag-item               one per flag; data-rule, data-version, data-status = open | acknowledged; children:
 //                           flag-rule (rule ID), flag-version ("v2"), flag-value ("12.4"), flag-threshold ("4.0"), flag-date (ISO),
 //                           flag-status, flag-note (input), flag-ack (button, disabled while the note is empty)
+//   Header and side panel (REQ-CW-4): the h1 is the patient's name; record-crumb links back to /patients; record-lead has the age;
+//   record-side-panel holds side-stage, side-flags (data-open, data-urgent), side-dose, side-tsh and side-ft4 (data-status = low | ok | high),
+//   side-next. Sticky beside the record from 1024px; a block at the top of the record on phones.
+// Patient list, last TSH (REQ-CW-5): patient-tsh-link-<id> -> /patients/<id>#labs with patient-tsh (value) and patient-tsh-status
+//   (data-status); patient-tsh-none when there is no lab yet. The record scrolls the section #labs into view.
 import { expect, test } from '@playwright/test';
 import { asClinician, flagsOf, openRecord, seed } from './helpers';
 
@@ -38,9 +43,10 @@ test('[REQ-CW-1] the patient list shows name, age, stage, next step with date an
   await expect(page.getByTestId('patient-row-p1').getByTestId('patient-flags')).toHaveText('0');
 });
 
-test('[REQ-CW-1] the list is sorted by open flags, then by next date', async ({ page }) => {
+test('[REQ-CW-1] the list is sorted by urgent flags, open flags, then by next date', async ({ page }) => {
+  const urgent = (id: string) => seed.flags.filter((f) => f.patientId === id && f.status === 'open' && f.severity === 'urgent').length;
   const expected = [...seed.patients]
-    .sort((a, b) => openFlags(b.id) - openFlags(a.id) || a.next.date.localeCompare(b.next.date))
+    .sort((a, b) => urgent(b.id) - urgent(a.id) || openFlags(b.id) - openFlags(a.id) || a.next.date.localeCompare(b.next.date))
     .map((p) => p.id);
   await asClinician(page, '/patients');
   await expect(page.getByTestId('patient-list')).toBeVisible(); // wait for the data before reading the order
@@ -112,4 +118,66 @@ test('[REQ-CW-3] the clinician acknowledges a flag with a note', async ({ page }
   await expect(flag.getByTestId('flag-status')).toContainText(/acknowledged/i);
   await asClinician(page, '/patients');
   await expect(page.getByTestId('patient-row-p2').getByTestId('patient-flags')).toHaveText('0');
+});
+
+test('[REQ-CW-4] the record heading is the patient\'s name and age; "Patients" stays in the breadcrumb', async ({ page }) => {
+  await openRecord(page, 'p4');
+  await expect(page.locator('h1')).toHaveText('Marko Nikolić');
+  await expect(page.getByTestId('record-lead')).toContainText('47');
+  await expect(page).toHaveTitle(/Marko Nikolić/);
+  await page.getByTestId('record-crumb').click();
+  await expect(page).toHaveURL(/\/patients$/);
+});
+
+test('[REQ-CW-4] the side panel shows stage, open flags, dose, last TSH and free T4 with range status, and the next date', async ({ page }) => {
+  await openRecord(page, 'p5');
+  const side = page.getByTestId('record-side-panel');
+  await expect(side.getByTestId('side-stage')).toContainText('Follow-up');
+  await expect(side.getByTestId('side-flags')).toHaveAttribute('data-open', '1');
+  await expect(side.getByTestId('side-dose')).toContainText('75 µg');
+  await expect(side.getByTestId('side-tsh')).toContainText('0.2');
+  await expect(side.getByTestId('side-tsh')).toHaveAttribute('data-status', 'low');
+  await expect(side.getByTestId('side-ft4')).toContainText('19.0');
+  await expect(side.getByTestId('side-ft4')).toHaveAttribute('data-status', 'ok');
+  await expect(side.getByTestId('side-next')).toContainText('2026-12-15');
+});
+
+test('[REQ-CW-4] at 1280px the panel stays beside the record while scrolling; on a phone it is a block at the top', async ({ page }) => {
+  await openRecord(page, 'p4');
+  const side = page.getByTestId('record-side-panel');
+  await expect(side).toHaveCSS('position', 'sticky');
+  await page.getByTestId('record-timeline').scrollIntoViewIfNeeded();
+  await expect(side).toBeInViewport();
+  const panel = (await side.boundingBox())!;
+  const flags = (await page.locator('#flags').boundingBox())!;
+  expect(panel.x).toBeGreaterThan(flags.x + flags.width - 1); // to the right of the record
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.reload();
+  const small = (await page.getByTestId('record-side-panel').boundingBox())!;
+  const flagsSmall = (await page.locator('#flags').boundingBox())!;
+  expect(small.y).toBeLessThan(flagsSmall.y); // above the record's cards
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test('[REQ-CW-5] each row shows the last TSH with its range status and opens the record at the lab trend', async ({ page }) => {
+  await asClinician(page, '/patients');
+  const p4 = page.getByTestId('patient-row-p4');
+  await expect(p4.getByTestId('patient-tsh')).toHaveText('12.4');
+  await expect(p4.getByTestId('patient-tsh-status')).toHaveAttribute('data-status', 'high');
+  await expect(page.getByTestId('patient-row-p7').getByTestId('patient-tsh-status')).toHaveAttribute('data-status', 'ok');
+  await expect(page.getByTestId('patient-row-p1').getByTestId('patient-tsh-none')).toBeVisible(); // no lab yet
+  const link = page.getByTestId('patient-tsh-link-p5');
+  expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await link.click();
+  await expect(page).toHaveURL(/\/patients\/p5#labs$/);
+  await expect(page.getByTestId('lab-trend')).toBeInViewport();
+});
+
+test('[REQ-CW-5] at 360px the last TSH is part of the row card, with a 44px link', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await asClinician(page, '/patients');
+  const link = page.getByTestId('patient-tsh-link-p2');
+  await expect(link).toBeVisible();
+  expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });

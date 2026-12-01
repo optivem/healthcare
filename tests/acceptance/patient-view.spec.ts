@@ -7,13 +7,18 @@
 //   pathway-next            what comes next and when, in plain language (Patient.next.plain in src/domain/data.ts)
 //   pathway-summary         the approved plain-language summary text (only when one is approved)
 //   pathway-no-summary      shown instead when there is no approved summary yet
+//   pathway-tasks           the to-do list under "What comes next" (REQ-PV-5): pathway-task per task (data-kind = prep | step,
+//                           data-answer = "" | understood | questions) with pathway-task-text, task-understood and task-questions buttons
+//   access-log              who looked at the record (REQ-PV-6): access-entry (data-kind) with access-what, access-who, access-when
+// Clinician side of the tasks: patient-questions in the patient list row; record-questions card with record-question per task and
+//   questions-answered (button) on the record; audit kinds task-understood, task-questions, questions-answered, record-viewed.
 //   The view has NO flag-item, no rule IDs (TSH-HIGH, ...), no summary-approve/-edit/-reject, no draft text.
 // Access control:
 //   A patient who opens /patients or /patients/<other id> sees no patient list and no other patient's data:
 //   render test id access-denied (or redirect to /my-pathway). The nav has no "Patients" link for a patient.
 // Clinician record (for the approval step): summary-approve, see ai-summary.spec.ts.
 import { expect, test } from '@playwright/test';
-import { asClinician, asPatient, seed } from './helpers';
+import { asClinician, asPatient, openRecord, seed } from './helpers';
 
 test('[REQ-PV-1] the patient sees the six stages, where they are and what comes next', async ({ page }) => {
   await asPatient(page, 'p3');
@@ -80,4 +85,74 @@ test('[REQ-PV-4] switching the patient switches the whole view', async ({ page }
   await page.getByTestId('deskbar').getByTestId('patient-select-side').selectOption('p6');
   await expect(page.getByTestId('pathway-patient-name')).toHaveText('Dragana Pavlović');
   await expect(page.locator('main')).not.toContainText('Ana Petrović'); // main: the patient picker lists every sample patient
+});
+
+test('[REQ-PV-5] the next step and its preparation are tasks the patient can answer', async ({ page }) => {
+  await asPatient(page, 'p4');
+  const tasks = page.getByTestId('pathway-task');
+  await expect(tasks).toHaveCount(2);
+  await expect(tasks.nth(0)).toHaveAttribute('data-kind', 'prep');
+  await expect(tasks.nth(0).getByTestId('pathway-task-text')).toContainText('list of the medicines');
+  await expect(tasks.nth(1)).toHaveAttribute('data-kind', 'step');
+  await tasks.nth(0).getByTestId('task-understood').click();
+  await expect(tasks.nth(0)).toHaveAttribute('data-answer', 'understood');
+  await page.reload();
+  await expect(page.getByTestId('pathway-task').nth(0)).toHaveAttribute('data-answer', 'understood'); // saved
+  for (const b of await page.locator('.pw-task-answers button').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+});
+
+test('[REQ-PV-5] "I have questions" reaches the clinician\'s list and record; both answers are logged with who and when', async ({ page }) => {
+  await asPatient(page, 'p3');
+  await page.getByTestId('pathway-task').nth(0).getByTestId('task-questions').click();
+  await page.getByTestId('pathway-task').nth(1).getByTestId('task-understood').click();
+  await asClinician(page, '/patients');
+  await expect(page.getByTestId('patient-row-p3').getByTestId('patient-questions')).toBeVisible();
+  await expect(page.getByTestId('patient-row-p1').getByTestId('patient-questions')).toHaveCount(0);
+  await openRecord(page, 'p3');
+  await expect(page.getByTestId('record-question')).toHaveCount(1);
+  await expect(page.getByTestId('record-question')).toContainText('questions you have about the scan');
+  await page.getByTestId('questions-answered').click();
+  await expect(page.getByTestId('record-questions')).toHaveCount(0);
+  await asClinician(page, '/audit');
+  await page.getByTestId('audit-filter-patient').selectOption('p3');
+  for (const kind of ['task-questions', 'task-understood']) {
+    const e = page.locator(`[data-testid="audit-entry"][data-kind="${kind}"]`);
+    await expect(e).toHaveCount(1);
+    await expect(e.getByTestId('audit-by')).toHaveText('Patient');
+    await expect(e.getByTestId('audit-time')).not.toBeEmpty();
+  }
+  await expect(page.locator('[data-testid="audit-entry"][data-kind="questions-answered"] [data-testid="audit-by"]')).toContainText('Marković');
+});
+
+test('[REQ-PV-5] the tasks never show a flag, a rule or a draft', async ({ page }) => {
+  await asPatient(page, 'p4');
+  const text = await page.getByTestId('pathway-tasks').innerText();
+  for (const word of ['TSH-HIGH', 'FT4-LOW', 'flag', 'draft', 'working more slowly']) expect(text).not.toContain(word);
+});
+
+test('[REQ-PV-6] the patient sees who opened or changed their record, and when', async ({ page }) => {
+  await asClinician(page, '/patients/p2'); // the clinician opens the record today
+  await expect(page.getByTestId('record-timeline')).toBeVisible();
+  await asPatient(page, 'p2');
+  const first = page.getByTestId('access-entry').first();
+  await expect(first).toHaveAttribute('data-kind', 'record-viewed');
+  await expect(first.getByTestId('access-what')).toHaveText('Opened your record');
+  await expect(first.getByTestId('access-who')).toContainText('Dr. Jelena Marković');
+  await expect(first.getByTestId('access-who')).toContainText('Clinician');
+  await expect(first.getByTestId('access-when')).toContainText('2026-12-01');
+  await expect(page.locator('[data-testid="access-entry"][data-kind="stage-changed"]').first()).toBeVisible();
+});
+
+test('[REQ-PV-6] the access log shows only the patient\'s own entries, with no rules, flags or drafts', async ({ page }) => {
+  await asPatient(page, 'p4');
+  await expect(page.getByTestId('access-entry').first()).toBeVisible(); // wait for the data before reading the entries
+  const kinds = await page.getByTestId('access-entry').evaluateAll((els) => els.map((e) => e.getAttribute('data-kind')));
+  expect(kinds.length).toBeGreaterThan(0);
+  for (const k of kinds) expect(['record-viewed', 'record-entry', 'stage-changed', 'summary-approved', 'questions-answered']).toContain(k);
+  const text = await page.getByTestId('access-log').innerText();
+  for (const word of ['TSH-HIGH', 'FT4-LOW', 'v1', 'v2', 'Draft', 'drafted', 'AI assistant', 'System']) expect(text).not.toContain(word);
+  await asClinician(page, '/patients/p7');
+  await expect(page.getByTestId('record-timeline')).toBeVisible();
+  await asPatient(page, 'p4');
+  await expect(page.locator('[data-testid="access-entry"] [data-testid="access-when"]').first()).not.toContainText('2026-12-01'); // p7's view is not in p4's log
 });

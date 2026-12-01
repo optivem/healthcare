@@ -9,7 +9,7 @@ Every requirement has an ID. Every acceptance test names the requirement it prov
 | Role | Invented person | Can |
 |---|---|---|
 | Clinician | Dr. Jelena Marković, endocrinologist | See every patient, record visits, labs, scans and treatment decisions, move a patient to the next stage, review flags, approve or reject the AI summary, publish a new rule version. |
-| Patient | Each of the sample patients | See only their own pathway, what comes next and the approved summary. |
+| Patient | Each of the sample patients | See only their own pathway, what comes next and the approved summary; answer their next-step tasks; see who looked at their record. |
 | AI assistant | (not a person) | Drafts a plain-language summary. Holds no approval right and never changes a record. |
 
 The role and the patient are picked in the top bar (`?role=clinician|patient&patient=<id>`), as in the other Optivem demos.
@@ -35,6 +35,8 @@ The role and the patient are picked in the top bar (`?role=clinician|patient&pat
 - **REQ-CW-1** Patient list: name, age, current stage, next step with date, number of open flags. Sorted by open flags, then next date.
 - **REQ-CW-2** Patient record: timeline of visits, labs (TSH and free T4 with a trend chart and the reference range), ultrasound scans (image and findings), treatment history (dose over time).
 - **REQ-CW-3** Open flags on the record, each with the rule, its version, the value that triggered it and the date; the clinician acknowledges a flag with a note.
+- **REQ-CW-4** The record's heading is the patient's name and age ("Patients" stays in the breadcrumb). A summary panel shows the stage, open flags, current dose, last TSH and free T4 with their range status and the next date: a sticky side panel beside the record on wide screens (from 1024px), a block at the top on phones.
+- **REQ-CW-5** Each patient-list row shows the last TSH with its range status and links to the record opened at the lab trend (44px tap target, a card at 360px).
 
 ## Patient view
 
@@ -42,23 +44,26 @@ The role and the patient are picked in the top bar (`?role=clinician|patient&pat
 - **REQ-PV-2** No raw flags and no rule names; next steps in plain language.
 - **REQ-PV-3** Shows the approved plain-language summary only. A draft is never shown to the patient.
 - **REQ-PV-4** A patient sees only their own record.
+- **REQ-PV-5** The next step and its preparation (e.g. a blood test before the visit) are tasks the patient marks "I understand" or "I have questions". "I have questions" shows on the clinician's patient list and record until the clinician marks them answered; every answer is logged with who and when.
+- **REQ-PV-6** The patient sees who looked at or changed their record (role and name, what, when), built from the audit trail: only their own entries, no rules, flags or drafts. Opening a record is logged once a day.
 
 ## Versioned clinical rules
 
 Simplified, invented thresholds (reference range in this demo: TSH 0.4–4.0 mIU/L, free T4 12–22 pmol/L).
 
-| ID | Rule | v1 | v2 (from 2026-10-01) |
-|---|---|---|---|
-| TSH-HIGH | TSH above threshold → flag for the doctor | > 4.5 mIU/L | > 4.0 mIU/L |
-| TSH-LOW-TREATED | TSH below threshold while on levothyroxine → possible over-treatment | < 0.1 mIU/L | < 0.3 mIU/L |
-| FT4-LOW | Free T4 below 12 pmol/L with TSH above range → likely overt hypothyroidism | as stated | unchanged |
-| NODULE-SIZE | Nodule ≥ 10 mm with TI-RADS 4 or 5 → discuss biopsy | ≥ 10 mm | unchanged |
-| LABS-OVERDUE | No TSH within 8 weeks after a dose change → overdue follow-up | 8 weeks | unchanged |
+| ID | Rule | v1 | v2 (from 2026-10-01) | Severity |
+|---|---|---|---|---|
+| TSH-HIGH | TSH above threshold → flag for the doctor | > 4.5 mIU/L | > 4.0 mIU/L | warning |
+| TSH-LOW-TREATED | TSH below threshold while on levothyroxine → possible over-treatment | < 0.1 mIU/L | < 0.3 mIU/L | warning |
+| FT4-LOW | Free T4 below 12 pmol/L with TSH above range → likely overt hypothyroidism | as stated | unchanged | urgent |
+| NODULE-SIZE | Nodule ≥ 10 mm with TI-RADS 4 or 5 → discuss biopsy | ≥ 10 mm | unchanged | warning |
+| LABS-OVERDUE | No TSH within 8 weeks after a dose change → overdue follow-up | 8 weeks | unchanged | info |
 
 - **REQ-RULE-1** A rule has an ID, a version, a threshold, a valid-from date and who published it. Versions are never edited; a change publishes a new version.
 - **REQ-RULE-2** A result is checked by the rule version valid on the result's date.
 - **REQ-RULE-3** Every flag records the rule ID and version that raised it, the value and the threshold.
 - **REQ-RULE-4** Publishing a new version does not change existing flags; the audit trail shows old flags with their old version.
+- **REQ-RULE-5** Each rule version carries a severity (info, warning, urgent) and a flag keeps the severity of the version that raised it. Urgent open flags show a banner at the top of the record and sort first in the patient list. Severity is shown by text and icon, not colour alone, and the audit trail records it.
 - **REQ-AUD-1** Audit trail: every rule publication, flag, acknowledgement, stage change and summary decision with time, who, what, before → after. Filter by patient and by rule.
 
 ## AI record summary
@@ -66,6 +71,7 @@ Simplified, invented thresholds (reference range in this demo: TSH 0.4–4.0 mIU
 - **REQ-AI-1** The AI drafts a plain-language summary of the record for the patient, marked **Draft, not yet approved**, with the record entries it used and a confidence.
 - **REQ-AI-2** The clinician approves, edits then approves, or rejects with a reason; each decision is logged.
 - **REQ-AI-3** Only the approved version reaches the patient view; a new record entry makes the summary out of date and a new draft is needed.
+- **REQ-AI-4** Each sentence of a summary carries the record entries behind it; tapping a source scrolls to and highlights that lab, scan, dose or visit in the record. An edited summary keeps the sources of the sentences left untouched.
 
 ## Demo constraints
 

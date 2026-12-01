@@ -3,10 +3,10 @@ import { expect, test, type Page } from '@playwright/test';
 // The shell and every route load at phone and desktop width, in English and Serbian, light and dark, without console errors
 // and without horizontal scroll. One entry per route: "/", every slug in src/registry/modules.ts (the slug is the URL) and the patient record /patients/:id.
 
-const routes: { path: string; en: string; sr: string }[] = [
+const routes: { path: string; en: string; sr: string; h1?: { en: string; sr: string } }[] = [
   { path: '/', en: 'Home', sr: 'Почетна' },
   { path: '/patients', en: 'Patients', sr: 'Пацијенти' },
-  { path: '/patients/p1', en: 'Patients', sr: 'Пацијенти' },
+  { path: '/patients/p1', en: 'Patients', sr: 'Пацијенти', h1: { en: 'Ana Petrović', sr: 'Ана Петровић' } }, // the record's heading is the patient's name
   { path: '/rules', en: 'Rules', sr: 'Правила' },
   { path: '/audit', en: 'Audit trail', sr: 'Евиденција промена' },
   { path: '/my-pathway', en: 'My pathway', sr: 'Мој ток лечења' },
@@ -42,7 +42,7 @@ for (const width of widths) {
           await page.setViewportSize({ width, height: 800 });
           await page.goto(`${route.path}?lang=${lang}&theme=${theme}`);
 
-          await expect(page.locator('h1')).toHaveText(route[lang]);
+          await expect(page.locator('h1')).toHaveText(route.h1?.[lang] ?? route[lang]);
           await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
           await expect(page).toHaveTitle(new RegExp(route[lang]));
 
@@ -150,4 +150,24 @@ test('home tiles follow the role and carry decorative icons', async ({ page }) =
   await page.goto('/?role=patient&patient=p1');
   await expect(page.locator('[data-module]')).toHaveCount(2);
   expect(errors).toEqual([]);
+});
+
+test('the phone patient picker shows the whole first name at 360px', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  for (const [lang, id, name] of [['en', 'p3', 'Jovana'], ['sr', 'p6', 'Драгана'], ['en', 'p5', 'Ivana']] as const) {
+    await page.goto(`/my-pathway?role=patient&patient=${id}&lang=${lang}&theme=light`);
+    const select = page.locator('.topbar').getByTestId('patient-select-top');
+    await expect(select.locator('option:checked')).toHaveText(name);
+    // the select is at least as wide as its text plus padding and arrow: nothing is cut off
+    const fits = await select.evaluate((el: HTMLSelectElement) => {
+      const cs = getComputedStyle(el);
+      const ctx = document.createElement('canvas').getContext('2d')!;
+      ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      return el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 16 >= ctx.measureText(el.selectedOptions[0].text).width;
+    });
+    expect(fits, `${name} fits`).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    const h = await select.evaluate((el) => el.getBoundingClientRect().height);
+    expect(h).toBeGreaterThanOrEqual(44);
+  }
 });

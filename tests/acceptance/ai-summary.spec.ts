@@ -12,6 +12,8 @@
 //   summary-reject          opens the reject form; summary-reject-reason (input) and summary-reject-confirm (disabled while the reason is empty)
 //   summary-request-draft   ask the AI for a new draft (shown when there is none, it was rejected or it is outdated)
 //   summary-outdated        notice shown when a record entry is newer than the summary
+//   summary-sentence        one per sentence (data-sources = entry ids); summary-sentence-source (data-entry) per source: a tap scrolls to
+//                           that entry (lab-row, scan-row, dose-row or timeline-entry, id entry-<id> / tl-<id>) and sets data-highlight="true"
 //   The AI never changes the record: only the clinician's buttons above change anything.
 // Audit (/audit): audit-entry data-kind summary-drafted | summary-approved | summary-edited | summary-rejected, data-patient, audit-what, audit-after.
 // Patient view (/my-pathway): pathway-summary / pathway-no-summary, see patient-view.spec.ts.
@@ -87,4 +89,47 @@ test('[REQ-AI-3] a new record entry makes the approved summary out of date and a
   await page.getByTestId('summary-request-draft').click();
   await expect(page.getByTestId('summary-status')).toHaveAttribute('data-status', 'draft');
   await expect(page.getByTestId('summary-status')).toContainText('Draft, not yet approved');
+});
+
+test('[REQ-AI-4] each sentence of the draft carries the record entries behind it', async ({ page }) => {
+  await openRecord(page, 'p4');
+  const sentences = page.getByTestId('summary-sentence');
+  await expect(sentences).toHaveCount(3);
+  await expect(sentences.nth(0)).toHaveAttribute('data-sources', 'p4-lab-1 p4-visit-1');
+  await expect(sentences.nth(1)).toContainText('no nodules');
+  await expect(sentences.nth(1).getByTestId('summary-sentence-source')).toHaveAttribute('data-entry', 'p4-scan-1');
+  await expect(page.getByTestId('summary-status')).toContainText('Draft, not yet approved'); // still a draft with its confidence
+  await expect(page.getByTestId('summary-confidence')).toContainText('82');
+});
+
+test('[REQ-AI-4] tapping a source jumps to and highlights that entry in the record', async ({ page }) => {
+  await openRecord(page, 'p4');
+  await page.getByTestId('summary-sentence').nth(1).getByTestId('summary-sentence-source').click();
+  const scan = page.locator('#entry-p4-scan-1');
+  await expect(scan).toHaveAttribute('data-highlight', 'true');
+  await expect(scan).toBeInViewport();
+  await page.locator('[data-testid="summary-sentence-source"][data-entry="p4-lab-1"]').click();
+  await expect(page.locator('#entry-p4-lab-1')).toHaveAttribute('data-highlight', 'true');
+  await page.locator('[data-testid="summary-sentence-source"][data-entry="p4-visit-1"]').click(); // a visit is only in the timeline
+  await expect(page.locator('#tl-p4-visit-1')).toHaveAttribute('data-highlight', 'true');
+});
+
+test('[REQ-AI-4] an edited summary keeps the sources of the sentences left untouched', async ({ page }) => {
+  await openRecord(page, 'p4');
+  await page.getByTestId('summary-edit').click();
+  await page.getByTestId('summary-edit-text').fill('The ultrasound found no nodules. Your doctor will call you this week.');
+  await page.getByTestId('summary-edit-save').click();
+  const sentences = page.getByTestId('summary-sentence');
+  await expect(sentences).toHaveCount(2);
+  await expect(sentences.nth(0)).toHaveAttribute('data-sources', 'p4-scan-1');
+  await expect(sentences.nth(1)).toHaveAttribute('data-sources', '');
+  await expect(sentences.nth(1)).toContainText('Written by the clinician');
+});
+
+test('[REQ-AI-4] a new draft from the AI links its sentences to the newest entries', async ({ page }) => {
+  await openRecord(page, 'p5');
+  await page.getByTestId('summary-request-draft').click();
+  await expect(page.getByTestId('summary-status')).toHaveAttribute('data-status', 'draft');
+  await expect(page.locator('[data-testid="summary-sentence"][data-sources="p5-lab-4"]')).toContainText('a little high');
+  await expect(page.locator('[data-testid="summary-sentence"][data-sources="p5-tr-2"]')).toContainText('75 µg');
 });

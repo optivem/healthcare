@@ -3,7 +3,7 @@
 import { SLICES, isObj, seedDb, type Db } from "./seed";
 
 export const STORAGE_KEY = "healthcare-demo:v1";
-export const SCHEMA_VERSION = 1; // bump when a slice's shape changes; old stored data is then dropped
+export const SCHEMA_VERSION = 2; // bump when a slice's shape changes; old stored data is then dropped
 
 export function loadDb(): Db {
   const db = seedDb();

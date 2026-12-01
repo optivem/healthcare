@@ -74,7 +74,7 @@
           "file": "tests/acceptance/clinician.spec.ts"
         },
         {
-          "title": "[REQ-CW-1] the list is sorted by open flags, then by next date",
+          "title": "[REQ-CW-1] the list is sorted by urgent flags, open flags, then by next date",
           "file": "tests/acceptance/clinician.spec.ts"
         },
         {
@@ -117,6 +117,40 @@
         },
         {
           "title": "[REQ-CW-3] the clinician acknowledges a flag with a note",
+          "file": "tests/acceptance/clinician.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "REQ-CW-4",
+      "section": "Clinician workspace",
+      "text": "The record's heading is the patient's name and age (\"Patients\" stays in the breadcrumb). A summary panel shows the stage, open flags, current dose, last TSH and free T4 with their range status and the next date: a sticky side panel beside the record on wide screens (from 1024px), a block at the top on phones.",
+      "tests": [
+        {
+          "title": "[REQ-CW-4] the record heading is the patient\\'s name and age; \"Patients\" stays in the breadcrumb",
+          "file": "tests/acceptance/clinician.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-4] the side panel shows stage, open flags, dose, last TSH and free T4 with range status, and the next date",
+          "file": "tests/acceptance/clinician.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-4] at 1280px the panel stays beside the record while scrolling; on a phone it is a block at the top",
+          "file": "tests/acceptance/clinician.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "REQ-CW-5",
+      "section": "Clinician workspace",
+      "text": "Each patient-list row shows the last TSH with its range status and links to the record opened at the lab trend (44px tap target, a card at 360px).",
+      "tests": [
+        {
+          "title": "[REQ-CW-5] each row shows the last TSH with its range status and opens the record at the lab trend",
+          "file": "tests/acceptance/clinician.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-5] at 360px the last TSH is part of the row card, with a 44px link",
           "file": "tests/acceptance/clinician.spec.ts"
         }
       ]
@@ -173,6 +207,40 @@
         },
         {
           "title": "[REQ-PV-4] switching the patient switches the whole view",
+          "file": "tests/acceptance/patient-view.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "REQ-PV-5",
+      "section": "Patient view",
+      "text": "The next step and its preparation (e.g. a blood test before the visit) are tasks the patient marks \"I understand\" or \"I have questions\". \"I have questions\" shows on the clinician's patient list and record until the clinician marks them answered; every answer is logged with who and when.",
+      "tests": [
+        {
+          "title": "[REQ-PV-5] the next step and its preparation are tasks the patient can answer",
+          "file": "tests/acceptance/patient-view.spec.ts"
+        },
+        {
+          "title": "[REQ-PV-5] \"I have questions\" reaches the clinician\\'s list and record; both answers are logged with who and when",
+          "file": "tests/acceptance/patient-view.spec.ts"
+        },
+        {
+          "title": "[REQ-PV-5] the tasks never show a flag, a rule or a draft",
+          "file": "tests/acceptance/patient-view.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "REQ-PV-6",
+      "section": "Patient view",
+      "text": "The patient sees who looked at or changed their record (role and name, what, when), built from the audit trail: only their own entries, no rules, flags or drafts. Opening a record is logged once a day.",
+      "tests": [
+        {
+          "title": "[REQ-PV-6] the patient sees who opened or changed their record, and when",
+          "file": "tests/acceptance/patient-view.spec.ts"
+        },
+        {
+          "title": "[REQ-PV-6] the access log shows only the patient\\'s own entries, with no rules, flags or drafts",
           "file": "tests/acceptance/patient-view.spec.ts"
         }
       ]
@@ -238,6 +306,29 @@
       ]
     },
     {
+      "id": "REQ-RULE-5",
+      "section": "Versioned clinical rules",
+      "text": "Each rule version carries a severity (info, warning, urgent) and a flag keeps the severity of the version that raised it. Urgent open flags show a banner at the top of the record and sort first in the patient list. Severity is shown by text and icon, not colour alone, and the audit trail records it.",
+      "tests": [
+        {
+          "title": "[REQ-RULE-5] each rule version carries a severity, shown as text and icon",
+          "file": "tests/acceptance/rules.spec.ts"
+        },
+        {
+          "title": "[REQ-RULE-5] urgent open flags show a banner on the record and sort first in the patient list",
+          "file": "tests/acceptance/rules.spec.ts"
+        },
+        {
+          "title": "[REQ-RULE-5] a new urgent flag moves its patient to the top; acknowledging it removes the banner",
+          "file": "tests/acceptance/rules.spec.ts"
+        },
+        {
+          "title": "[REQ-RULE-5] a flag keeps the severity of the version that raised it; the audit trail records it",
+          "file": "tests/acceptance/rules.spec.ts"
+        }
+      ]
+    },
+    {
       "id": "REQ-AUD-1",
       "section": "Versioned clinical rules",
       "text": "Audit trail: every rule publication, flag, acknowledgement, stage change and summary decision with time, who, what, before → after. Filter by patient and by rule.",
@@ -297,6 +388,29 @@
         },
         {
           "title": "[REQ-AI-3] a new record entry makes the approved summary out of date and a new draft is needed",
+          "file": "tests/acceptance/ai-summary.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "REQ-AI-4",
+      "section": "AI record summary",
+      "text": "Each sentence of a summary carries the record entries behind it; tapping a source scrolls to and highlights that lab, scan, dose or visit in the record. An edited summary keeps the sources of the sentences left untouched.",
+      "tests": [
+        {
+          "title": "[REQ-AI-4] each sentence of the draft carries the record entries behind it",
+          "file": "tests/acceptance/ai-summary.spec.ts"
+        },
+        {
+          "title": "[REQ-AI-4] tapping a source jumps to and highlights that entry in the record",
+          "file": "tests/acceptance/ai-summary.spec.ts"
+        },
+        {
+          "title": "[REQ-AI-4] an edited summary keeps the sources of the sentences left untouched",
+          "file": "tests/acceptance/ai-summary.spec.ts"
+        },
+        {
+          "title": "[REQ-AI-4] a new draft from the AI links its sentences to the newest entries",
           "file": "tests/acceptance/ai-summary.spec.ts"
         }
       ]

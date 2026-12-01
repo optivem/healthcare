@@ -1,7 +1,7 @@
 // The invented sample data of the demo (docs/requirements.md). Only src/mocks/seed.ts imports this file;
 // screens read it through GET /api/clinic. All people, values and dates are invented. Not medical advice.
 import type {
-  Actor, AuditEntry, ClinicDb, Flag, Lab, Patient, RuleVersion, Scan, StageId, Summary, Text, Treatment, Visit,
+  Actor, AuditEntry, ClinicDb, Flag, Lab, Patient, RuleVersion, Scan, Severity, StageId, Summary, SummarySentence, TaskAnswer, Text, Treatment, Visit,
 } from "./types";
 
 const T = (en: string, sr: string): Text => ({ en, sr });
@@ -29,19 +29,23 @@ const PEOPLE: { id: string; name: Text; age: number; next: Patient["next"]; stor
     next: { date: "2026-12-04", text: T("Thyroid ultrasound", "Ултразвук штитасте жлезде"), plain: T("A short, painless ultrasound of your neck on 4 December.", "Кратак, безболан ултразвук врата 4. децембра.") },
     story: T("TSH 7.8, free T4 13.1. Ultrasound booked.", "ТСХ 7.8, слободни Т4 13.1. Ултразвук је заказан.") },
   { id: "p3", name: T("Jovana Ilić", "Јована Илић"), age: 52,
-    next: { date: "2026-12-08", text: T("Treatment decision visit", "Преглед за одлуку о лечењу"), plain: T("A visit on 8 December to talk about the scan and what to do next.", "Преглед 8. децембра да разговарамо о налазу и следећем кораку.") },
+    next: { date: "2026-12-08", text: T("Treatment decision visit", "Преглед за одлуку о лечењу"), plain: T("A visit on 8 December to talk about the scan and what to do next.", "Преглед 8. децембра да разговарамо о налазу и следећем кораку."),
+      prep: T("Write down any questions you have about the scan.", "Запишите питања која имате о налазу ултразвука.") },
     story: T("TSH 3.1; scan shows a 14 mm TI-RADS 4 nodule.", "ТСХ 3.1; ултразвук показује чвор од 14 mm, TI-RADS 4.") },
   { id: "p4", name: T("Marko Nikolić", "Марко Николић"), age: 47,
-    next: { date: "2026-12-02", text: T("Treatment decision with the clinician", "Одлука о лечењу са лекаром"), plain: T("A visit on 2 December where your doctor explains the results and the plan.", "Преглед 2. децембра на којем ће вам лекар објаснити налазе и план.") },
+    next: { date: "2026-12-02", text: T("Treatment decision with the clinician", "Одлука о лечењу са лекаром"), plain: T("A visit on 2 December where your doctor explains the results and the plan.", "Преглед 2. децембра на којем ће вам лекар објаснити налазе и план."),
+      prep: T("Bring a list of the medicines and supplements you take.", "Понесите списак лекова и додатака исхрани које узимате.") },
     story: T("TSH 12.4, free T4 9.8. AI summary draft waiting for approval.", "ТСХ 12.4, слободни Т4 9.8. Нацрт AI резимеа чека одобрење.") },
   { id: "p5", name: T("Ivana Stojanović", "Ивана Стојановић"), age: 29,
-    next: { date: "2026-12-15", text: T("Review dose; follow-up lab", "Преглед дозе; контролна анализа"), plain: T("A check-up on 15 December to see whether your dose still suits you.", "Контрола 15. децембра да видимо да ли вам доза и даље одговара.") },
+    next: { date: "2026-12-15", text: T("Review dose; follow-up lab", "Преглед дозе; контролна анализа"), plain: T("A check-up on 15 December to see whether your dose still suits you.", "Контрола 15. децембра да видимо да ли вам доза и даље одговара."),
+      prep: T("A blood test (TSH) a few days before the check-up. Take your tablet after the blood test that morning.", "Анализа крви (ТСХ) неколико дана пре контроле. Тог јутра попијте таблету после вађења крви.") },
     story: T("On levothyroxine 50 → 75 µg. Latest TSH 0.2.", "На левотироксину 50 → 75 µg. Последњи ТСХ 0.2.") },
   { id: "p6", name: T("Dragana Pavlović", "Драгана Павловић"), age: 63,
     next: { date: "2026-12-03", text: T("Follow-up lab (TSH overdue)", "Контролна анализа (ТСХ касни)"), plain: T("A blood test on 3 December to check how the new dose is working.", "Анализа крви 3. децембра да проверимо како делује нова доза.") },
     story: T("Dose changed 2026-09-20, no TSH since.", "Доза промењена 2026-09-20, од тада нема ТСХ.") },
   { id: "p7", name: T("Stefan Đorđević", "Стефан Ђорђевић"), age: 38,
-    next: { date: "2027-09-15", text: T("Annual review", "Годишња контрола"), plain: T("Your yearly check-up in September 2027.", "Ваша годишња контрола у септембру 2027.") },
+    next: { date: "2027-09-15", text: T("Annual review", "Годишња контрола"), plain: T("Your yearly check-up in September 2027.", "Ваша годишња контрола у септембру 2027."),
+      prep: T("A blood test (TSH) about a week before the check-up.", "Анализа крви (ТСХ) око недељу дана пре контроле.") },
     story: T("Two in-range follow-ups on 75 µg; annual review 2027-09.", "Две контроле у опсегу на 75 µg; годишња контрола 2027-09.") },
 ];
 
@@ -93,8 +97,10 @@ const treatments = (): Treatment[] => [
 
 // ---- Rules (REQ-RULE-1): versions are never edited ------------------------------------------------------------------
 
+/** Severity of each rule's flags in the sample data (REQ-RULE-5). Simplified; not medical advice. */
+const SEVERITY: Record<RuleVersion["ruleId"], Severity> = { "TSH-HIGH": "warning", "TSH-LOW-TREATED": "warning", "FT4-LOW": "urgent", "NODULE-SIZE": "warning", "LABS-OVERDUE": "info" };
 const rv = (ruleId: RuleVersion["ruleId"], version: number, threshold: number, unit: RuleVersion["unit"], op: RuleVersion["op"], validFrom: string, publishedOn: string, title: Text, description: Text): RuleVersion =>
-  ({ ruleId, version, threshold, unit, op, validFrom, publishedBy: C, publishedOn, title, description });
+  ({ ruleId, version, threshold, unit, op, severity: SEVERITY[ruleId], validFrom, publishedBy: C, publishedOn, title, description });
 const rules = (): RuleVersion[] => {
   const V1 = ["2025-01-01", "2024-12-20"] as const;
   const V2 = ["2026-10-01", "2026-09-24"] as const;
@@ -112,7 +118,7 @@ const rules = (): RuleVersion[] => {
 // ---- Flags (REQ-RULE-3): each records rule ID, version, value and threshold ---------------------------------------------
 
 const flag = (id: string, patientId: string, ruleId: Flag["ruleId"], version: number, value: number, threshold: number, unit: Flag["unit"], entryId: string, date: string): Flag =>
-  ({ id, patientId, ruleId, version, value, threshold, unit, entryId, date, status: "open" });
+  ({ id, patientId, ruleId, version, value, threshold, unit, severity: SEVERITY[ruleId], entryId, date, status: "open" });
 // p5's TSH 4.3 on 2026-09-15 was checked by TSH-HIGH v1 (> 4.5) and raised no flag; under v2 it would have.
 // p6's TSH-HIGH v1 flag stays v1 although v2 was published afterwards.
 const flags = (): Flag[] => [
@@ -127,17 +133,42 @@ const flags = (): Flag[] => [
 
 // ---- AI summaries (REQ-AI-*) ---------------------------------------------------------------------------------------------
 
+/** A summary written sentence by sentence, each with the record entries behind it (REQ-AI-4); `text` is the sentences joined. */
+const sentences = (...list: [string, string, string[]][]): Pick<Summary, "text" | "sentences"> => {
+  const s: SummarySentence[] = list.map(([en, sr, sources]) => ({ text: T(en, sr), sources }));
+  return { sentences: s, text: T(s.map((x) => x.text.en).join(" "), s.map((x) => x.text.sr).join(" ")) };
+};
 const summaries = (): Summary[] => [
   { id: "s-p4-1", patientId: "p4", status: "draft", confidence: 82, draftedOn: "2026-11-30",
     usedEntries: ["p4-visit-1", "p4-lab-1", "p4-scan-1"],
-    text: T(
-      "Your blood test shows that your thyroid is working more slowly than it should, which can explain the tiredness and weight gain. The ultrasound found no nodules. Your doctor will explain the options at your visit on 2 December and decide the next step with you.",
-      "Ваша анализа крви показује да штитаста жлезда ради спорије него што би требало, што може објаснити умор и повећање тежине. Ултразвук није открио чворове. Лекар ће вам на прегледу 2. децембра објаснити могућности и заједно са вама одлучити о следећем кораку.") },
+    ...sentences(
+      ["Your blood test shows that your thyroid is working more slowly than it should, which can explain the tiredness and weight gain.",
+        "Ваша анализа крви показује да штитаста жлезда ради спорије него што би требало, што може објаснити умор и повећање тежине.", ["p4-lab-1", "p4-visit-1"]],
+      ["The ultrasound found no nodules.", "Ултразвук није открио чворове.", ["p4-scan-1"]],
+      ["Your doctor will explain the options at your visit on 2 December and decide the next step with you.",
+        "Лекар ће вам на прегледу 2. децембра објаснити могућности и заједно са вама одлучити о следећем кораку.", []],
+    ) },
   { id: "s-p7-1", patientId: "p7", status: "approved", confidence: 93, draftedOn: "2026-08-25", decidedOn: "2026-08-26", decidedBy: C,
     usedEntries: ["p7-visit-1", "p7-lab-1", "p7-scan-1", "p7-tr-1", "p7-lab-2", "p7-tr-2", "p7-lab-3", "p7-lab-4"],
-    text: T(
-      "Your thyroid hormone levels have been in the healthy range at your last two check-ups on a daily dose of 75 µg. Your treatment is steady. The next step is a yearly check-up in September 2027.",
-      "Нивои хормона штитасте жлезде су на последње две контроле били у здравом опсегу уз дневну дозу од 75 µg. Лечење је стабилно. Следећи корак је годишња контрола у септембру 2027.") },
+    ...sentences(
+      ["Your thyroid hormone levels have been in the healthy range at your last two check-ups on a daily dose of 75 µg.",
+        "Нивои хормона штитасте жлезде су на последње две контроле били у здравом опсегу уз дневну дозу од 75 µg.", ["p7-lab-3", "p7-lab-4", "p7-tr-2"]],
+      ["Your treatment is steady.", "Лечење је стабилно.", ["p7-tr-2"]],
+      ["The next step is a yearly check-up in September 2027.", "Следећи корак је годишња контрола у септембру 2027.", []],
+    ) },
+];
+
+// ---- Task answers (REQ-PV-5) and record views (REQ-PV-6) ----------------------------------------------------------------------
+
+/** p5 has a question about the blood test before her check-up; p7 has read his next steps. */
+const answers = (): TaskAnswer[] => [
+  { id: "t1", patientId: "p7", task: "2027-09-15:step", answer: "understood", at: at("2026-08-27", "18:20:00"), by: "patient" },
+  { id: "t2", patientId: "p5", task: "2026-12-15:prep", answer: "questions", at: at("2026-11-28", "19:05:00"), by: "patient" },
+];
+
+/** When the clinician opened a record in the past (the access log the patient sees). */
+const VIEWS: [string, string][] = [
+  ["p2", "2026-11-27"], ["p3", "2026-11-25"], ["p4", "2026-11-17"], ["p4", "2026-11-30"], ["p5", "2026-11-24"], ["p5", "2026-11-28"], ["p6", "2026-11-15"], ["p7", "2026-08-26"],
 ];
 
 // ---- Audit trail (REQ-AUD-1), newest first ------------------------------------------------------------------------------
@@ -147,7 +178,7 @@ const auditEntries = (db: Omit<ClinicDb, "audit">): AuditEntry[] => {
   for (const r of db.rules) {
     out.push({ at: at(r.publishedOn, "09:00:00"), by: r.publishedBy, kind: "rule-published", ruleId: r.ruleId, ruleVersion: r.version,
       what: T(`Rule ${r.ruleId} v${r.version} published, valid from ${r.validFrom}`, `Правило ${r.ruleId} в${r.version} објављено, важи од ${r.validFrom}`),
-      before: r.version > 1 ? `v${r.version - 1}` : "—", after: `v${r.version}: ${r.op} ${r.threshold} ${r.unit}` });
+      severity: r.severity, before: r.version > 1 ? `v${r.version - 1}` : "—", after: `v${r.version}: ${r.op} ${r.threshold} ${r.unit}, ${r.severity}` });
   }
   for (const [pid, hist] of Object.entries(STAGE_HISTORY)) {
     hist.slice(1).forEach(([stage, date], i) => out.push({ at: at(date, "10:00:00"), by: C, kind: "stage-changed", patientId: pid,
@@ -161,11 +192,16 @@ const auditEntries = (db: Omit<ClinicDb, "audit">): AuditEntry[] => {
   db.treatments.forEach((t) => entry(t.patientId, t.date, t.id, `Treatment recorded: ${t.note.en}`, `Унето лечење: ${t.note.sr}`));
   for (const f of db.flags) {
     out.push({ at: at(f.date, "09:45:00"), by: "system", kind: "flag-raised", patientId: f.patientId, ruleId: f.ruleId, ruleVersion: f.version,
-      what: T(`Flag ${f.ruleId} v${f.version} raised`, `Подигнута ознака ${f.ruleId} в${f.version}`), after: `${f.value} ${f.unit} vs ${f.threshold} ${f.unit}` });
+      severity: f.severity, what: T(`Flag ${f.ruleId} v${f.version} raised`, `Подигнута ознака ${f.ruleId} в${f.version}`), after: `${f.value} ${f.unit} vs ${f.threshold} ${f.unit}` });
   }
   for (const s of db.summaries) {
     out.push({ at: at(s.draftedOn, "08:00:00"), by: "ai", kind: "summary-drafted", patientId: s.patientId, what: T("Summary drafted", "Нацрт резимеа направљен"), after: "draft" });
     if (s.status === "approved" && s.decidedOn) out.push({ at: at(s.decidedOn, "11:00:00"), by: C, kind: "summary-approved", patientId: s.patientId, what: T("Summary approved", "Резиме одобрен"), before: "draft", after: "approved" });
+  }
+  for (const [patientId, date] of VIEWS) out.push({ at: at(date, "08:40:00"), by: C, kind: "record-viewed", patientId, what: T("Record viewed", "Картон прегледан") });
+  for (const a of db.answers) {
+    out.push({ at: a.at, by: a.by, kind: a.answer === "understood" ? "task-understood" : "task-questions", patientId: a.patientId,
+      what: a.answer === "understood" ? T("Patient: I understand", "Пацијент: Разумем") : T("Patient: I have questions", "Пацијент: Имам питања"), after: a.task });
   }
   out.sort((a, b) => b.at.localeCompare(a.at));
   return out.map((e, i) => ({ id: `a${out.length - i}`, ...e }));
@@ -173,6 +209,6 @@ const auditEntries = (db: Omit<ClinicDb, "audit">): AuditEntry[] => {
 
 /** A fresh copy of the sample database. */
 export function seedClinic(): ClinicDb {
-  const base = { patients: patients(), visits: visits(), labs: labs(), scans: scans(), treatments: treatments(), rules: rules(), flags: flags(), summaries: summaries() };
+  const base = { patients: patients(), visits: visits(), labs: labs(), scans: scans(), treatments: treatments(), rules: rules(), flags: flags(), summaries: summaries(), answers: answers() };
   return { ...base, audit: auditEntries(base) };
 }

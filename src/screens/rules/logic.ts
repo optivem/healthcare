@@ -1,10 +1,13 @@
 // Versioned clinical rules (REQ-RULE-*): which version applies on a date, which flags a new result raises, publishing a new version.
 // Pure functions over the clinic database. Thresholds are invented and simplified; not medical advice.
 import { REFERENCE_RANGE, TODAY } from "@/domain/constants";
-import type { ClinicDb, DateStr, Flag, Lab, RuleId, RuleVersion, Scan } from "@/domain/types";
+import type { ClinicDb, DateStr, Flag, Lab, RuleId, RuleVersion, Scan, Severity } from "@/domain/types";
 import { T, addDays, nextId, withAudit } from "@/lib/clinicOps";
 
 export const RULE_IDS: readonly RuleId[] = ["TSH-HIGH", "TSH-LOW-TREATED", "FT4-LOW", "NODULE-SIZE", "LABS-OVERDUE"];
+export const SEVERITIES: readonly Severity[] = ["info", "warning", "urgent"];
+/** Higher is more serious: urgent 2, warning 1, info 0. */
+export const severityRank = (s: Severity) => SEVERITIES.indexOf(s);
 
 export const versionsOf = (rules: readonly RuleVersion[], ruleId: RuleId) =>
   rules.filter((r) => r.ruleId === ruleId).sort((a, b) => b.version - a.version);
@@ -22,7 +25,7 @@ export const formatThreshold = (n: number, unit: RuleVersion["unit"]) => (unit =
 export type FlagSpec = Omit<Flag, "id">;
 
 const spec = (patientId: string, v: RuleVersion, value: number, entryId: string, date: DateStr): FlagSpec =>
-  ({ patientId, ruleId: v.ruleId, version: v.version, value, threshold: v.threshold, unit: v.unit, entryId, date, status: "open" });
+  ({ patientId, ruleId: v.ruleId, version: v.version, value, threshold: v.threshold, unit: v.unit, severity: v.severity, entryId, date, status: "open" });
 
 /** The flags a new lab result raises, each by the rule version valid on the result's date (REQ-RULE-2, REQ-RULE-3). */
 export function flagsForLab(db: ClinicDb, lab: Lab): FlagSpec[] {
@@ -62,7 +65,7 @@ export function raiseFlags(db: ClinicDb, specs: readonly FlagSpec[]): ClinicDb {
     if (next.flags.some((f) => f.patientId === s.patientId && f.ruleId === s.ruleId && f.entryId === s.entryId)) continue;
     const flag: Flag = { ...s, id: nextId("f", next.flags.map((f) => f.id)) };
     next = withAudit({ ...next, flags: [...next.flags, flag] }, [{
-      by: "system", kind: "flag-raised", patientId: s.patientId, ruleId: s.ruleId, ruleVersion: s.version,
+      by: "system", kind: "flag-raised", patientId: s.patientId, ruleId: s.ruleId, ruleVersion: s.version, severity: s.severity,
       what: T(`Flag ${s.ruleId} v${s.version} raised`, `Подигнута ознака ${s.ruleId} в${s.version}`),
       after: `${s.value} ${s.unit} vs ${s.threshold} ${s.unit}`,
     }]);
@@ -77,19 +80,20 @@ export function publishError(db: ClinicDb, ruleId: RuleId, threshold: number, va
   return validFrom && validFrom > latest ? null : "date";
 }
 
-/** Publishes the next version of a rule. The old versions and every existing flag stay exactly as they were (REQ-RULE-1, REQ-RULE-4). */
-export function publishRule(db: ClinicDb, ruleId: RuleId, threshold: number, validFrom: DateStr): ClinicDb {
+/** Publishes the next version of a rule. The old versions and every existing flag stay exactly as they were (REQ-RULE-1, REQ-RULE-4).
+ *  `severity` defaults to the latest version's (REQ-RULE-5). */
+export function publishRule(db: ClinicDb, ruleId: RuleId, threshold: number, validFrom: DateStr, severity?: Severity): ClinicDb {
   const prev = versionsOf(db.rules, ruleId)[0];
   if (!prev || publishError(db, ruleId, threshold, validFrom)) return db;
   const version = prev.version + 1;
   const t = formatThreshold(threshold, prev.unit);
   const next: RuleVersion = {
-    ...prev, version, threshold, validFrom, publishedBy: "clinician", publishedOn: TODAY,
+    ...prev, version, threshold, validFrom, severity: severity ?? prev.severity, publishedBy: "clinician", publishedOn: TODAY,
     description: T(`Threshold ${t} ${prev.unit}.`, `Граница ${t} ${prev.unit}.`),
   };
   return withAudit({ ...db, rules: [...db.rules, next] }, [{
-    by: "clinician", kind: "rule-published", ruleId, ruleVersion: version,
+    by: "clinician", kind: "rule-published", ruleId, ruleVersion: version, severity: next.severity,
     what: T(`Rule ${ruleId} v${version} published, valid from ${validFrom}`, `Правило ${ruleId} в${version} објављено, важи од ${validFrom}`),
-    before: `v${prev.version}`, after: `v${version}: ${prev.op} ${threshold} ${prev.unit}`,
+    before: `v${prev.version}`, after: `v${version}: ${prev.op} ${threshold} ${prev.unit}, ${next.severity}`,
   }]);
 }

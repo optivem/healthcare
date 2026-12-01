@@ -12,7 +12,7 @@ export type StateSlug = (typeof STATE_SLUGS)[number];
 export type Db = { clinic: ClinicDb | null };
 
 const isClinic = (v: unknown): v is ClinicDb =>
-  isObj(v) && ["patients", "visits", "labs", "scans", "treatments", "rules", "flags", "summaries", "audit"].every((k) => Array.isArray(v[k]));
+  isObj(v) && ["patients", "visits", "labs", "scans", "treatments", "rules", "flags", "summaries", "answers", "audit"].every((k) => Array.isArray(v[k]));
 
 /** `seed` builds the empty state; `valid` rejects stored data of the wrong shape (then the seed is used). */
 export const SLICES: { [K in StateSlug]: { seed: () => Db[K]; valid: (v: unknown) => boolean } } = {

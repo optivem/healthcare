@@ -21,6 +21,10 @@
     "summary-drafted": "Нацрт резимеа",
     "summary-approved": "Резиме одобрен",
     "summary-edited": "Резиме измењен",
-    "summary-rejected": "Резиме одбијен"
+    "summary-rejected": "Резиме одбијен",
+    "record-viewed": "Картон прегледан",
+    "task-understood": "Пацијент: Разумем",
+    "task-questions": "Пацијент: Имам питања",
+    "questions-answered": "Одговорено на питања"
   }
 }

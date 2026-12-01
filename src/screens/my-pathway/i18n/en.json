@@ -12,5 +12,30 @@
   "summary": "Summary from your doctor",
   "summaryDate": "Approved by your doctor on {{date}}",
   "noSummary": "Your summary is not ready yet. Your doctor will add it after looking at your record.",
-  "notFound": "We could not find your record."
+  "notFound": "We could not find your record.",
+  "tasks": {
+    "title": "Your to-do list",
+    "prep": "Before",
+    "step": "Next",
+    "answerLabel": "Your answer",
+    "understood": "I understand",
+    "questions": "I have questions",
+    "after": {
+      "understood": "Thank you. Your care team can see that you have read this.",
+      "questions": "Your care team can see that you have questions and will get in touch before the date."
+    },
+    "stepText": "Come to your appointment on {{date}} (see above)."
+  },
+  "log": {
+    "title": "Who looked at your record",
+    "lead": "The last times your care team opened or changed your record.",
+    "none": "No one has opened your record yet.",
+    "kind": {
+      "record-viewed": "Opened your record",
+      "record-entry": "Added a result or note to your record",
+      "stage-changed": "Moved you to the next stage",
+      "summary-approved": "Approved your summary",
+      "questions-answered": "Answered your questions"
+    }
+  }
 }

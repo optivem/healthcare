@@ -41,3 +41,59 @@
 .summary-sources li { padding: 2px 8px; border: 1px solid var(--t-border); border-radius: var(--t-radius-chip); }
 .small-h { font-size: 14px; margin: 0 0 6px; color: var(--t-muted); }
 .summary-conf { display: grid; gap: 6px; align-content: start; max-width: 260px; }
+
+/* Patient list: name with age, last TSH link to the lab trend (REQ-CW-5), flag / urgent / questions marks. */
+.pl-who { display: inline-flex; flex-direction: column; gap: 0; min-width: 0; }
+.pl-who .pl-link { min-height: 32px; }
+.pl-tsh { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: var(--t-tap); padding: 0 6px; margin: 0 -6px; border-radius: var(--t-radius-btn); color: var(--t-ink); text-decoration: none; }
+.pl-tsh:hover { background: var(--t-row-hover); color: var(--t-ink); }
+.pl-tsh:focus-visible { outline: 2px solid var(--t-primary); outline-offset: 2px; }
+.pl-tsh > svg { width: 18px; height: 18px; color: var(--t-primary); flex: none; }
+.pl-marks { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tag svg { width: 13px; height: 13px; flex: none; }
+.tag.pl-q::before, .tag:has(> svg)::before { display: none; }
+
+/* Record: compact summary block on phones, sticky side panel beside the record on wide screens (REQ-CW-4). */
+.record-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 24px; align-items: start; }
+.record-main { min-width: 0; }
+.record-side .side-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 16px; margin: 0; }
+.record-side .side-facts div { min-width: 0; }
+.record-side dt { color: var(--t-muted); font-size: 13px; }
+.record-side dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.side-link { display: inline-flex; align-items: center; min-height: var(--t-tap); font-weight: 600; }
+@media (min-width: 1024px) {
+  .record-grid { grid-template-columns: minmax(0, 1fr) 280px; }
+  .record-side { grid-column: 2; grid-row: 1; position: sticky; top: 72px; max-height: calc(100vh - 88px); overflow-y: auto; }
+  .record-side .side-facts { grid-template-columns: minmax(0, 1fr); }
+  .record-main { grid-column: 1; grid-row: 1; }
+}
+
+/* Urgent open flags: a banner at the top of the record (REQ-RULE-5). */
+.urgent-banner { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 16px; padding: 12px 14px; border: 1px solid var(--t-danger); border-left-width: 6px; border-radius: var(--t-radius-card); background: var(--t-danger-bg); color: var(--t-ink); }
+.urgent-banner > svg { flex: none; width: 22px; height: 22px; color: var(--t-danger); margin-top: 1px; }
+.urgent-banner p { margin: 0; overflow-wrap: anywhere; }
+.urgent-banner a { display: inline-flex; align-items: center; min-height: var(--t-tap); font-weight: 600; }
+.flag-item.sev-urgent.open { border-left-color: var(--t-danger); }
+.flag-item.sev-info.open { border-left-color: var(--t-info); }
+
+/* The patient's open questions (REQ-PV-5). */
+.questions-card { border-left: 4px solid var(--t-primary); }
+.questions-card h2 svg { width: 18px; height: 18px; margin-right: 8px; vertical-align: -3px; color: var(--t-primary); }
+.q-list { margin: 0 0 8px; padding-left: 20px; }
+.q-list li { overflow-wrap: anywhere; }
+
+/* AI summary sentence by sentence, each with its sources (REQ-AI-4). */
+ol.summary-text { list-style: none; padding: 0; display: grid; gap: 10px; }
+ol.summary-text li { overflow-wrap: anywhere; }
+.sent-sources { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.src-chip { position: relative; font: inherit; font-size: 13px; line-height: 1.2; min-height: 30px; padding: 4px 10px; border: 1px solid var(--t-primary); border-radius: 99px; background: var(--t-primary-subtle); color: var(--t-primary); cursor: pointer; }
+.src-chip::after { content: ""; position: absolute; inset: -7px -2px; } /* 44px tap area around the 30px chip */
+.src-chip:hover { background: var(--t-surface); }
+.src-chip:focus-visible { outline: 2px solid var(--t-primary); outline-offset: 2px; }
+.sent-none { display: block; margin-top: 2px; font-size: 13px; color: var(--t-muted); font-style: italic; }
+
+/* An entry the reader jumped to from a summary sentence. */
+.jump-target, #labs, #flags { scroll-margin-top: 80px; }
+.jump-target { border-radius: var(--t-radius-chip); transition: background-color .3s ease, box-shadow .3s ease; }
+.jump-target[data-highlight="true"] { background: var(--t-primary-subtle); box-shadow: 0 0 0 2px var(--t-primary); }
+.jump-target:focus { outline: none; }

@@ -3,7 +3,7 @@
 import { FOLLOW_UP_WEEKS, REFERENCE_RANGE, TODAY } from "@/domain/constants";
 import type { Actor, AuditEntry, ClinicDb, DateStr, Flag, Lab, Patient, Scan, StageId, Text, Treatment, TreatmentKind, Visit } from "@/domain/types";
 import { T, addDays, nextId, withAudit } from "@/lib/clinicOps";
-import { flagsForLab, flagsForOverdue, flagsForScan, raiseFlags } from "@/screens/rules/logic";
+import { flagsForLab, flagsForOverdue, flagsForScan, raiseFlags, severityRank } from "@/screens/rules/logic";
 
 const byDateDesc = <E extends { date: DateStr }>(a: E, b: E) => b.date.localeCompare(a.date);
 
@@ -16,6 +16,14 @@ export const treatmentsOf = (db: ClinicDb, id: string): Treatment[] => db.treatm
 export const dosesOf = (db: ClinicDb, id: string): Treatment[] => treatmentsOf(db, id).filter((t) => t.doseUg !== undefined);
 export const flagsOfPatient = (db: ClinicDb, id: string): Flag[] => db.flags.filter((f) => f.patientId === id);
 export const openFlagCount = (db: ClinicDb, id: string) => db.flags.filter((f) => f.patientId === id && f.status === "open").length;
+/** Open urgent flags of a patient (REQ-RULE-5): a banner on the record, first in the patient list. */
+export const urgentOpenFlags = (db: ClinicDb, id: string): Flag[] => db.flags.filter((f) => f.patientId === id && f.status === "open" && f.severity === "urgent");
+/** Flags sorted for the record: open first, then the most serious, then the newest. */
+export const sortFlags = (flags: readonly Flag[]): Flag[] =>
+  [...flags].sort((a, b) => Number(b.status === "open") - Number(a.status === "open") || severityRank(b.severity) - severityRank(a.severity) || b.date.localeCompare(a.date));
+
+export type RangeState = "low" | "ok" | "high";
+export const rangeState = (v: number, r: { min: number; max: number }): RangeState => (v > r.max ? "high" : v < r.min ? "low" : "ok");
 
 export const inRange = (tsh: number) => tsh >= REFERENCE_RANGE.tsh.min && tsh <= REFERENCE_RANGE.tsh.max;
 
@@ -23,9 +31,10 @@ export const inRange = (tsh: number) => tsh >= REFERENCE_RANGE.tsh.min && tsh <=
 export const entryIdsOf = (db: ClinicDb, id: string): string[] =>
   [...visitsOf(db, id), ...labsOf(db, id), ...scansOf(db, id), ...treatmentsOf(db, id)].map((e) => e.id);
 
-/** Patient list order: most open flags first, then the earliest next date (REQ-CW-1). */
+/** Patient list order: open urgent flags first (REQ-RULE-5), then most open flags, then the earliest next date (REQ-CW-1). */
 export const sortPatients = (db: ClinicDb): Patient[] =>
-  [...db.patients].sort((a, b) => openFlagCount(db, b.id) - openFlagCount(db, a.id) || a.next.date.localeCompare(b.next.date));
+  [...db.patients].sort((a, b) =>
+    urgentOpenFlags(db, b.id).length - urgentOpenFlags(db, a.id).length || openFlagCount(db, b.id) - openFlagCount(db, a.id) || a.next.date.localeCompare(b.next.date));
 
 export type StageState = "done" | "current" | "upcoming";
 export const stageState = (p: Patient, n: StageId): StageState => (n < p.stage ? "done" : n === p.stage ? "current" : "upcoming");
@@ -64,14 +73,17 @@ function nextFor(stage: StageId): Patient["next"] {
   switch (stage) {
     case 2: { const d = addDays(TODAY, 2); return { date: d, text: T("Blood test: TSH and free T4", "Анализа крви: ТСХ и слободни Т4"), plain: plainDate(d, "A blood test on {d}.", "Анализа крви {d}.") }; }
     case 3: { const d = addDays(TODAY, 3); return { date: d, text: T("Thyroid ultrasound", "Ултразвук штитасте жлезде"), plain: plainDate(d, "A short, painless ultrasound of your neck on {d}.", "Кратак, безболан ултразвук врата {d}.") }; }
-    case 4: { const d = addDays(TODAY, 7); return { date: d, text: T("Treatment decision visit", "Преглед за одлуку о лечењу"), plain: plainDate(d, "A visit on {d} to talk about the results and what to do next.", "Преглед {d} да разговарамо о налазима и следећем кораку.") }; }
+    case 4: { const d = addDays(TODAY, 7); return { date: d, text: T("Treatment decision visit", "Преглед за одлуку о лечењу"), plain: plainDate(d, "A visit on {d} to talk about the results and what to do next.", "Преглед {d} да разговарамо о налазима и следећем кораку."),
+      prep: T("Write down any questions you have about your results.", "Запишите питања која имате о својим налазима.") }; }
     case 5: return followUpNext();
-    default: { const d = addDays(TODAY, 365); return { date: d, text: T("Annual review", "Годишња контрола"), plain: plainDate(d, "Your yearly check-up on {d}.", "Ваша годишња контрола {d}.") }; }
+    default: { const d = addDays(TODAY, 365); return { date: d, text: T("Annual review", "Годишња контрола"), plain: plainDate(d, "Your yearly check-up on {d}.", "Ваша годишња контрола {d}."),
+      prep: T("A blood test (TSH) about a week before the check-up.", "Анализа крви (ТСХ) око недељу дана пре контроле.") }; }
   }
 }
 const followUpNext = (): Patient["next"] => {
   const d = addDays(TODAY, FOLLOW_UP_WEEKS * 7);
-  return { date: d, text: T("Follow-up lab (TSH)", "Контролна анализа (ТСХ)"), plain: plainDate(d, "A blood test on {d} to see how your dose is working.", "Анализа крви {d} да видимо како делује ваша доза.") };
+  return { date: d, text: T("Follow-up lab (TSH)", "Контролна анализа (ТСХ)"), plain: plainDate(d, "A blood test on {d} to see how your dose is working.", "Анализа крви {d} да видимо како делује ваша доза."),
+    prep: T("On the morning of the blood test, take your tablet after the blood is taken.", "На дан анализе попијте таблету после вађења крви.") };
 };
 
 /** Moves the patient to the next stage, only when the current one is done. */
@@ -146,6 +158,12 @@ export function acknowledgeFlag(db: ClinicDb, flagId: string, note: string): Cli
     [{ by: "clinician", kind: "flag-acknowledged", patientId: f.patientId, ruleId: f.ruleId, ruleVersion: f.version,
        what: T(`Flag ${f.ruleId} v${f.version} acknowledged`, `Ознака ${f.ruleId} в${f.version} потврђена`), before: "open", after: `acknowledged: ${note.trim()}` }],
   );
+}
+
+/** The clinician opened the record: logged once a day per patient, for the patient's access log (REQ-PV-6). */
+export function logView(db: ClinicDb, id: string): ClinicDb {
+  if (!patientOf(db, id) || db.audit.some((a) => a.kind === "record-viewed" && a.patientId === id && a.at.startsWith(TODAY))) return db;
+  return withAudit(db, [{ by: "clinician", kind: "record-viewed", patientId: id, what: T("Record viewed", "Картон прегледан") }]);
 }
 
 // ---- The longitudinal record, newest first (REQ-PATH-4) -----------------------------------------------------------------------

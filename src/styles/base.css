@@ -90,3 +90,6 @@ h2.as-h3 { font-size: 17px; margin: 0 0 12px; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   .btn:active, .tabs button:active, .icon-btn:active, .segmented button:active, .tile:active, table.stack-table tr:active { transform: none !important; }
 }
+/* Severity tag (SeverityTag): an icon instead of the dot, so the level reads without colour. */
+.tag.sev::before { display: none; }
+.tag.sev svg { flex: none; width: 13px; height: 13px; }

@@ -1,16 +1,17 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { TODAY } from "@/domain/constants";
-import type { ClinicDb, RuleId, RuleVersion } from "@/domain/types";
+import type { ClinicDb, RuleId, RuleVersion, Severity } from "@/domain/types";
 import { langOf } from "@/i18n";
 import { AccessDenied } from "@/components/AccessDenied";
 import { Button } from "@/components/ui/button";
 import { PageHead } from "@/module-template/PageHead";
+import { SeverityTag } from "@/module-template/SeverityTag";
 import { StackTable } from "@/module-template/StackTable";
 import { moduleRoutes } from "@/module-template/moduleRoutes";
 import { ClinicScreen } from "@/lib/useClinic";
 import { useRole } from "@/lib/useRole";
-import { RULE_IDS, formatThreshold, publishError, publishRule, versionsOf } from "./logic";
+import { RULE_IDS, SEVERITIES, formatThreshold, publishError, publishRule, versionsOf } from "./logic";
 import "./style.css";
 
 /** The versioned clinical rules: every version with its threshold, valid-from date and publisher; a clinician publishes a new version, never edits one. */
@@ -50,6 +51,7 @@ function RuleCard({ db, ruleId, update }: { db: ClinicDb; ruleId: RuleId; update
   const [open, setOpen] = useState(false);
   const [threshold, setThreshold] = useState("");
   const [validFrom, setValidFrom] = useState<string>(TODAY);
+  const [severity, setSeverity] = useState<Severity>(latest.severity);
   const th = threshold.trim() === "" ? NaN : Number(threshold);
   const err = open ? publishError(db, ruleId, th, validFrom) : null;
   const show = (v: RuleVersion) => (v.op === "within" ? `${t("op.within")} ${formatThreshold(v.threshold, v.unit)} ${t("unit.weeks")}` : `${t(`op.${v.op}`)} ${formatThreshold(v.threshold, v.unit)} ${v.unit}`);
@@ -57,15 +59,21 @@ function RuleCard({ db, ruleId, update }: { db: ClinicDb; ruleId: RuleId; update
     <section className="card" aria-labelledby={`r-${ruleId}`}>
       <div className="card-top">
         <h2 className="as-h3" id={`r-${ruleId}`}><span className="mono">{ruleId}</span></h2>
-        <Button data-testid={`publish-rule-${ruleId}`} onClick={() => { setThreshold(String(latest.threshold)); setValidFrom(TODAY); setOpen(true); }}>{t("publish.open")}</Button>
+        <Button data-testid={`publish-rule-${ruleId}`} onClick={() => { setThreshold(String(latest.threshold)); setValidFrom(TODAY); setSeverity(latest.severity); setOpen(true); }}>{t("publish.open")}</Button>
       </div>
       <p className="muted">{latest.title[lang]}</p>
       {open && (
-        <form className="form rule-form" onSubmit={(e) => { e.preventDefault(); if (!err) { update((d) => publishRule(d, ruleId, th, validFrom)); setOpen(false); } }}>
+        <form className="form rule-form" onSubmit={(e) => { e.preventDefault(); if (!err) { update((d) => publishRule(d, ruleId, th, validFrom, severity)); setOpen(false); } }}>
           <div className="form-row">
             <label className="field"><span>{t("publish.threshold", { unit: latest.unit })}</span><input type="number" step="any" inputMode="decimal" data-testid="publish-threshold" value={threshold} onChange={(e) => setThreshold(e.target.value)} /></label>
             <label className="field"><span>{t("publish.validFrom")}</span><input type="date" data-testid="publish-valid-from" value={validFrom} onChange={(e) => setValidFrom(e.target.value)} /></label>
+            <label className="field"><span>{t("publish.severity")}</span>
+              <select data-testid="publish-severity" value={severity} onChange={(e) => setSeverity(e.target.value as Severity)}>
+                {SEVERITIES.map((s) => <option key={s} value={s}>{common(`severity.${s}`)}</option>)}
+              </select>
+            </label>
           </div>
+          <p className="inline-note">{t("publish.severityNote")}</p>
           {err === "threshold" && <p className="form-error">{t("publish.errorThreshold")}</p>}
           {err === "date" && <p className="form-error">{t("publish.errorDate", { date: versions.map((v) => v.validFrom).sort().at(-1) })}</p>}
           <div className="btn-row">
@@ -87,7 +95,7 @@ function RuleCard({ db, ruleId, update }: { db: ClinicDb; ruleId: RuleId; update
           attrs: { "data-testid": `rule-row-${v.ruleId}-v${v.version}` },
           cells: [
             <span key="i" className="mono" data-testid="rule-id">{v.ruleId}</span>,
-            <span key="v" className="tag info" data-testid="rule-version">v{v.version}</span>,
+            <span key="v" className="rule-ver"><span className="tag info" data-testid="rule-version">v{v.version}</span> <SeverityTag severity={v.severity} testId="rule-severity" /></span>,
             <span key="t" data-testid="rule-threshold">{show(v)}</span>,
             <span key="d" data-testid="rule-valid-from">{v.validFrom}</span>,
             <span key="b" data-testid="rule-published-by">{who(v.publishedBy)}</span>,

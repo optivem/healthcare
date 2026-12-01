@@ -97,6 +97,7 @@
 
 /* Patient picker next to the role picker (only while the role is patient). Narrow on phones. */
 .role-group { display: inline-flex; align-items: center; gap: 6px; min-width: 0; flex: none; }
-.patient-select { font: inherit; color: var(--t-chrome-ink); background: var(--t-chrome); border: 1px solid var(--t-chrome-muted); border-radius: var(--t-radius-btn); min-height: var(--t-tap); max-width: 104px; min-width: 0; padding: 0 6px; cursor: pointer; }
+/* Phones list first names only and size the select to the longest one, so the picked name is never cut off (#9). */
+.patient-select { font: inherit; color: var(--t-chrome-ink); background: var(--t-chrome); border: 1px solid var(--t-chrome-muted); border-radius: var(--t-radius-btn); min-height: var(--t-tap); width: auto; max-width: none; min-width: 0; padding: 0 4px; cursor: pointer; }
 @media (min-width: 900px) { .patient-select { max-width: 220px; padding: 0 8px; } }
-@media (max-width: 419px) { .patient-select { max-width: 86px; } }
+@media (max-width: 419px) { .topbar { gap: 6px; padding: 6px 6px; } }

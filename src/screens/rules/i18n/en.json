@@ -5,7 +5,7 @@
   "never": "Published versions are never edited. A change publishes a new version; flags already raised keep the version that raised them.",
   "col": {
     "id": "Rule",
-    "version": "Version",
+    "version": "Version and severity",
     "threshold": "Threshold",
     "validFrom": "Valid from",
     "by": "Published by"
@@ -25,6 +25,8 @@
     "validFrom": "Valid from",
     "save": "Publish version",
     "errorDate": "The new version must be valid from a date after {{date}}.",
-    "errorThreshold": "Enter a threshold above 0."
+    "errorThreshold": "Enter a threshold above 0.",
+    "severity": "Severity of its flags",
+    "severityNote": "Urgent flags show a banner on the record and come first in the patient list. Flags already raised keep their severity."
   }
 }
