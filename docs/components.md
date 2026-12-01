@@ -27,6 +27,7 @@ Picked in the shell and set with `?role=clinician|patient&patient=p1..p7`; the c
 - `GET /api/clinic` returns `{ data: ClinicDb }`: patients, visits, labs, scans, treatments, rule versions, flags, summaries and the audit trail, as the viewer left them (the seed until something changes). `PUT /api/clinic` replaces the whole database; the client computes the change (stage move, new entry, flag, audit entry) and saves the new document.
 - The state lives in localStorage under `healthcare-demo:v1` with a schema version. `resetDemoData()` clears it and every `useApi` reloads.
 - Anything else under `/api` answers 404.
+- This is a deliberate exception to the standard's one `/api/<slug>` per screen: every screen reads and changes the same patient record. The README lists it with the other deviations.
 - `public/mockServiceWorker.js` is served as a static file, so the mock API also runs in production and under Playwright.
 
 ## Adding a screen

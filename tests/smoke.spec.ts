@@ -1,11 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // The shell and every route load at phone and desktop width, in English and Serbian, light and dark, without console errors
-// and without horizontal scroll. One entry per screen: "/" plus every slug in src/registry/modules.ts (the slug is the URL).
+// and without horizontal scroll. One entry per route: "/", every slug in src/registry/modules.ts (the slug is the URL) and the patient record /patients/:id.
 
 const routes: { path: string; en: string; sr: string }[] = [
   { path: '/', en: 'Home', sr: 'Почетна' },
   { path: '/patients', en: 'Patients', sr: 'Пацијенти' },
+  { path: '/patients/p1', en: 'Patients', sr: 'Пацијенти' },
   { path: '/rules', en: 'Rules', sr: 'Правила' },
   { path: '/audit', en: 'Audit trail', sr: 'Евиденција промена' },
   { path: '/my-pathway', en: 'My pathway', sr: 'Мој ток лечења' },

@@ -6,6 +6,14 @@
     <meta name="theme-color" content="#0f3b4a" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Клиника Тироида</title>
+    <script>
+      // Apply the saved theme before first paint (no flash). Same rules as src/lib/prefs.ts: ?theme= wins, then localStorage, else light.
+      (function () {
+        var t = new URLSearchParams(location.search).get("theme");
+        try { if (t !== "light" && t !== "dark") t = localStorage.getItem("healthcare.theme"); } catch (e) { t = null; }
+        document.documentElement.dataset.theme = t === "dark" ? "dark" : "light";
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
