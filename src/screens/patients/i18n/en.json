@@ -95,6 +95,54 @@
     "review": "Review the flags",
     "note": "Simplified, invented thresholds. Not medical advice."
   },
+  "why": {
+    "button": "Why?",
+    "hide": "Hide why",
+    "labLead": "Each lab rule, checked by the version valid on the result's date:",
+    "note": "Simplified, invented thresholds. Not medical advice.",
+    "yes": "Yes",
+    "no": "No",
+    "step": {
+      "input": "What was checked",
+      "rule": "Rule",
+      "compare": "Comparison",
+      "condition": "Also needed",
+      "result": "Result",
+      "current": "Today's version"
+    },
+    "input": {
+      "lab": "{{name}} {{value}} {{unit}}, lab result of {{date}}",
+      "scan": "Largest nodule {{value}} mm, ultrasound of {{date}}",
+      "noNodules": "No nodules, ultrasound of {{date}}",
+      "dose": "{{value}} weeks from the dose change of {{from}} to {{date}}"
+    },
+    "validRange": "This version applied on {{date}} (valid from {{from}} until {{to}}).",
+    "validOpen": "This version applied on {{date}} (valid from {{from}}, still current).",
+    "cmp": {
+      "above": "Is {{value}} {{unit}} above {{threshold}} {{unit}}?",
+      "below": "Is {{value}} {{unit}} below {{threshold}} {{unit}}?",
+      "atLeast": "Is {{value}} {{unit}} at least {{threshold}} {{unit}}?",
+      "within": "Have {{value}} weeks reached the {{threshold}}-week window?"
+    },
+    "cond": {
+      "onDose": "On levothyroxine on that date?",
+      "tshAboveRange": "Is TSH {{tsh}} mIU/L above the range (over {{max}} mIU/L)?",
+      "tirads": "TI-RADS 4 or 5? This nodule is TI-RADS {{tirads}}.",
+      "tiradsNone": "A nodule with TI-RADS 4 or 5?",
+      "noLab": "No TSH between {{from}} and {{until}}?"
+    },
+    "result": {
+      "flag": "All steps hold, so {{rule}} raised this flag.",
+      "met": "All steps hold: {{rule}} is met.",
+      "none": "Not every step holds, so {{rule}} raised no flag."
+    },
+    "current": {
+      "raise": "{{rule}} (valid from {{from}}) would raise a flag for the same result.",
+      "none": "{{rule}} (valid from {{from}}) would not raise a flag for the same result.",
+      "keepFlag": "The flag stays {{rule}}: a new version never changes it.",
+      "keep": "The result stays checked by {{rule}}; nothing is changed."
+    }
+  },
   "timeline": {
     "title": "Record, newest first",
     "by": "By",

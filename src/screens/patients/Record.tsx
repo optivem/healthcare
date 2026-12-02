@@ -13,9 +13,10 @@ import { ResponsibleAiNote } from "@/module-template/ResponsibleAiNote";
 import { ClinicScreen } from "@/lib/useClinic";
 import { useRole } from "@/lib/useRole";
 import { SeverityBadge } from "@/components/SeverityBadge";
-import { formatThreshold, severityRank } from "@/screens/rules/logic";
+import { explainFlag, explainLab, formatThreshold, severityRank } from "@/screens/rules/logic";
 import { LabTrend, ScanImage } from "./charts";
 import { SummaryPanel } from "./SummaryPanel";
+import { WhySteps, WhyToggle } from "./Why";
 import {
   acknowledgeFlag, adjustDose, advance, dosesOf, flagsOfPatient, labsOf, missingFor, openFlagCount, patientOf, recordDecision, recordLab,
   recordScan, recordVisit, scansOf, stageState, timeline, urgentOpenFlags, type DecisionKind,
@@ -320,6 +321,7 @@ function FlagItem({ db, flag: f, update }: { db: ClinicDb; flag: Flag; update: U
   const [note, setNote] = useState("");
   const title = db.rules.find((r) => r.ruleId === f.ruleId && r.version === f.version)?.title[lang] ?? "";
   const open = f.status === "open";
+  const why = explainFlag(db, f);
   return (
     <li className={`flag-item ${open ? "open" : "acked"} flag-sev-${f.severity}`} data-testid="flag-item" data-rule={f.ruleId} data-version={f.version} data-status={f.status} data-severity={f.severity}>
       <div className="flag-head">
@@ -334,6 +336,7 @@ function FlagItem({ db, flag: f, update }: { db: ClinicDb; flag: Flag; update: U
         <div><dt>{t("flags.threshold")}</dt><dd data-testid="flag-threshold">{formatThreshold(f.threshold, f.unit)} {f.unit}</dd></div>
         <div><dt>{t("flags.date")}</dt><dd data-testid="flag-date">{f.date}</dd></div>
       </dl>
+      {why && <WhyToggle testId="flag-why"><WhySteps ex={why} /><p className="muted small">{t("why.note")}</p></WhyToggle>}
       {open ? (
         <form className="flag-ack" onSubmit={(e) => { e.preventDefault(); if (note.trim()) update((d) => acknowledgeFlag(d, f.id, note)); }}>
           <label className="field form"><span>{t("flags.note")}</span><input type="text" data-testid="flag-note" value={note} onChange={(e) => setNote(e.target.value)} /></label>
@@ -364,6 +367,11 @@ function LabsCard({ db, id }: { db: ClinicDb; id: string }) {
                 <span className="mono" data-testid="lab-row-date">{l.date}</span>
                 <span>{t("labs.tsh")} <b data-testid="lab-tsh-value">{l.tsh.toFixed(1)}</b> <small>{tsh.unit}</small> <span className={`tag ${state(l.tsh, tsh.min, tsh.max) === "ok" ? "ok" : "warn"}`}>{t(`labs.${state(l.tsh, tsh.min, tsh.max)}`)}</span></span>
                 <span>{t("labs.ft4")} <b data-testid="lab-ft4-value">{l.ft4.toFixed(1)}</b> <small>{ft4.unit}</small> <span className={`tag ${state(l.ft4, ft4.min, ft4.max) === "ok" ? "ok" : "warn"}`}>{t(`labs.${state(l.ft4, ft4.min, ft4.max)}`)}</span></span>
+                <WhyToggle testId="lab-why">
+                  <p className="why-lead">{t("why.labLead")}</p>
+                  {explainLab(db, l).map((ex) => <WhySteps key={ex.ruleId} ex={ex} />)}
+                  <p className="muted small">{t("why.note")}</p>
+                </WhyToggle>
               </li>
             ))}
           </ul>

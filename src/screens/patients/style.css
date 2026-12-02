@@ -86,3 +86,16 @@
   .panel-facts > div { padding-top: 8px; border-top: 1px solid var(--t-border); }
   .panel-facts > div:first-child { padding-top: 0; border-top: 0; }
 }
+
+/* "Why?": a rule's evaluation step by step under a flag or a lab result (REQ-CW-7). */
+.why { flex-basis: 100%; min-width: 0; margin-top: 6px; }
+.why-btn svg { width: 18px; height: 18px; }
+.why-panel { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--t-border); border-radius: var(--t-radius-card); background: var(--t-primary-subtle); color: var(--t-ink); }
+.why-panel > p { margin: 6px 0 0; overflow-wrap: anywhere; }
+.why-panel .why-lead { margin: 0 0 6px; }
+.why-check + .why-check { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--t-border); }
+.why-steps { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+.why-steps li { overflow-wrap: anywhere; }
+.why-steps li > span { display: block; }
+.why-k { font-size: 13px; color: var(--t-muted); font-weight: 600; }
+.why-steps .tag { margin-left: 4px; }

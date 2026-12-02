@@ -211,6 +211,41 @@
       ]
     },
     {
+      "id": "REQ-CW-7",
+      "section": "Clinician workspace",
+      "text": "Every flag has a \"Why?\" control that shows, step by step and in plain words, how the rule reached it: the input (value, unit, date and which result), the rule ID and the version valid on that date, the comparison with the threshold and any other condition, and the result. Each lab result has the same \"Why?\" for every lab rule, so a result that raised no flag is explained too. When a newer version applies today, it also shows what that version would say, without changing the flag or the result. The explanation reuses the rule evaluation that raises flags; the patient view shows no rules. The control is a 44px tap target and works at 360px with no horizontal scroll.",
+      "tests": [
+        {
+          "title": "[REQ-CW-7] \"Why?\" on a flag shows the input, the rule version valid on that date, the comparison and the result",
+          "file": "tests/acceptance/why.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-7] a flag raised by an older version also shows what the current version would say, and the flag stays as it was",
+          "file": "tests/acceptance/why.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-7] a result checked by v1 that raised no flag is explained, with what v2 would say (p5, TSH 4.3)",
+          "file": "tests/acceptance/why.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-7] every sample flag is explained by the version that raised it, with every step holding",
+          "file": "tests/acceptance/why.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-7] \"Why?\" is a 44px control and fits 360px with no horizontal scroll (${theme})",
+          "file": "tests/acceptance/why.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-7] \"Why?\" is in Serbian",
+          "file": "tests/acceptance/why.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-7] the patient view shows no \"Why?\" and no rules",
+          "file": "tests/acceptance/why.spec.ts"
+        }
+      ]
+    },
+    {
       "id": "REQ-PV-1",
       "section": "Patient view",
       "text": "A calm view of the patient's own pathway: the six stages, where they are, what comes next and when.",
