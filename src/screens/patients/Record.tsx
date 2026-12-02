@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, ChevronRight, MessageCircleQuestion, OctagonAlert } from "lucide-react";
@@ -19,7 +19,7 @@ import { SummaryPanel } from "./SummaryPanel";
 import { WhySteps, WhyToggle } from "./Why";
 import {
   acknowledgeFlag, adjustDose, advance, dosesOf, flagsOfPatient, labsOf, missingFor, openFlagCount, patientOf, questionsOf, recordDecision, recordLab,
-  recordScan, recordVisit, scansOf, stageState, timeline, urgentOpenFlags, type DecisionKind,
+  recordScan, recordVisit, scansOf, stageState, timeline, urgentOpenFlags, viewRecord, type DecisionKind,
 } from "./logic";
 
 type Form = "visit" | "lab" | "scan" | "decision" | "dose" | null;
@@ -61,6 +61,13 @@ function Record({ db, id, update }: { db: ClinicDb; id: string; update: Update }
   const close = () => setForm(null);
   const { hash } = useLocation();
   // A link such as /patients/p5#labs (from the patient list) opens the record scrolled to that card (REQ-CW-4).
+  // Opening the record is logged once per visit, not on every re-render; the patient sees it in "Who looked at my record" (REQ-PV-6).
+  const viewed = useRef<string | null>(null);
+  useEffect(() => {
+    if (viewed.current === id) return;
+    viewed.current = id;
+    update((d) => viewRecord(d, id));
+  }, [id, update]);
   useEffect(() => { if (hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ block: "start" }); }, [hash]);
   return (
     <>

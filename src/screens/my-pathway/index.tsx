@@ -1,6 +1,7 @@
-import { Check, Circle, CircleDot, MessageCircleQuestion } from "lucide-react";
+import { useState } from "react";
+import { Check, Circle, CircleDot, Eye, FileCheck, MessageCircleQuestion, MoveRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { STAGES } from "@/domain/constants";
+import { STAGES, stageName } from "@/domain/constants";
 import { Button } from "@/components/ui/button";
 import { langOf } from "@/i18n";
 import { PageFoot } from "@/components/PageFoot";
@@ -10,9 +11,10 @@ import { ResponsibleAiNote } from "@/module-template/ResponsibleAiNote";
 import { moduleRoutes } from "@/module-template/moduleRoutes";
 import { ClinicScreen } from "@/lib/useClinic";
 import { useRole } from "@/lib/useRole";
-import type { NextTask, TaskAnswer } from "@/domain/types";
+import type { ClinicDb, NextTask, TaskAnswer } from "@/domain/types";
 import { answerTask, stageState } from "@/screens/patients/logic";
 import { approvedSummary } from "@/screens/patients/summary";
+import { accessLog, type AccessKind } from "./logic";
 import "./style.css";
 
 const ICON = { done: Check, current: CircleDot, upcoming: Circle } as const;
@@ -77,6 +79,7 @@ function MyPathway() {
                       </>
                     ) : <p data-testid="pathway-no-summary">{t("noSummary")}</p>}
                   </section>
+                  <AccessCard db={db} patientId={p.id} />
                 </>
               )}
             </main>
@@ -109,5 +112,52 @@ function TaskItem({ task, readOnly, onAnswer }: { task: NextTask; readOnly: bool
         {answer && <p className="pw-task-note" data-testid="task-answer-note" aria-live="polite">{t(`tasks.saved.${answer}`)}</p>}
       </div>
     </li>
+  );
+}
+
+const ACCESS_ICON: Record<AccessKind, typeof Eye> = { "record-viewed": Eye, "summary-approved": FileCheck, "stage-changed": MoveRight };
+/** How many entries show before "Show all". */
+const ACCESS_SHORT = 5;
+
+/** Who looked at my record (REQ-PV-6): who (name and role), what (viewed the record, approved a summary, changed the stage) and when,
+ *  from the patient's own audit entries only. No rules, flags or drafts. */
+function AccessCard({ db, patientId }: { db: ClinicDb; patientId: string }) {
+  const { t, i18n } = useTranslation("my-pathway");
+  const lang = langOf(i18n.language);
+  const { who } = useRole();
+  const [all, setAll] = useState(false);
+  const items = accessLog(db, patientId);
+  const shown = all ? items : items.slice(0, ACCESS_SHORT);
+  return (
+    <section className="card" aria-labelledby="pw-access-h" data-testid="pathway-access">
+      <h3 id="pw-access-h">{t("access.title")}</h3>
+      <p className="muted small">{t("access.lead")}</p>
+      {items.length === 0 ? <p data-testid="pathway-access-empty">{t("access.none")}</p> : (
+        <ol className="pw-access">
+          {shown.map((a) => {
+            const Icon = ACCESS_ICON[a.kind];
+            return (
+              <li key={a.id} className="pw-access-item" data-testid="pathway-access-item" data-kind={a.kind}>
+                <span className="pw-ico" aria-hidden="true"><Icon /></span>
+                <div className="pw-access-body">
+                  <p className="pw-access-what" data-testid="access-what">
+                    {a.kind === "stage-changed" ? t("access.what.stage-changed", { stage: stageName(a.stage ?? 0)[lang] }) : t(`access.what.${a.kind}`)}
+                  </p>
+                  <p className="muted small">
+                    <span data-testid="access-who">{who(a.by)}</span>{" · "}
+                    <time data-testid="access-when" dateTime={a.at}>{a.at.slice(0, 10)} {a.at.slice(11, 16)}</time>
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+      {items.length > ACCESS_SHORT && (
+        <Button className="pw-access-more" data-testid="pathway-access-more" aria-expanded={all} onClick={() => setAll((x) => !x)}>
+          {all ? t("access.less") : t("access.all", { count: items.length })}
+        </Button>
+      )}
+    </section>
   );
 }

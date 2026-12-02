@@ -13,6 +13,18 @@
   "summaryDate": "Approved by your doctor on {{date}}",
   "noSummary": "Your summary is not ready yet. Your doctor will add it after looking at your record.",
   "notFound": "We could not find your record.",
+  "access": {
+    "title": "Who looked at my record",
+    "lead": "Each time someone from your care team opens your record or decides something about it, it shows here.",
+    "none": "Nobody has looked at your record yet.",
+    "all": "Show all ({{count}})",
+    "less": "Show fewer",
+    "what": {
+      "record-viewed": "Looked at your record",
+      "summary-approved": "Approved a summary for you",
+      "stage-changed": "Moved you to the stage: {{stage}}"
+    }
+  },
   "tasks": {
     "lead": "Tap an answer for each item, so your care team knows how you feel about it.",
     "answerLabel": "Your answer",

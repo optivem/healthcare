@@ -47,6 +47,7 @@ The role and the patient are picked in the top bar (`?role=clinician|patient&pat
 - **REQ-PV-3** Shows the approved plain-language summary only. A draft is never shown to the patient.
 - **REQ-PV-4** A patient sees only their own record.
 - **REQ-PV-5** The next step and any preparation for it (e.g. a blood test before the visit) are shown as a to-do list in plain words; the patient answers each task "I understand" or "I have questions" (44px tap targets, no horizontal scroll at 360px). "I have questions" shows on the clinician's patient list and record; every answer is logged in the audit trail with who and when. A new next step brings a new list. Saved demo data without tasks loads with the next step as its only task.
+- **REQ-PV-6** "Who looked at my record": a short list on the patient view, newest first, built from the patient's own audit entries: who (name and role), what (looked at the record, approved a summary, changed the stage) and when. A clinician opening a record is logged in the audit trail once per visit (not on every re-render) with who and when. Entries about rules, flags, rule versions and AI drafts, and other patients' entries, never appear. 44px tap targets, no horizontal scroll at 360px; English and Serbian.
 
 ## Versioned clinical rules
 

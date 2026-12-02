@@ -22,4 +22,13 @@
 .pw-task-text { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
 .pw-task-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .pw-task-actions .btn { min-height: var(--t-tap); }
+/* Who looked at my record (REQ-PV-6). */
+.pw-access { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.pw-access-item { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--t-border); }
+.pw-access-item:first-child { border-top: 0; }
+.pw-access-item .pw-ico { color: var(--t-primary); }
+.pw-access-body { flex: 1; min-width: 0; }
+.pw-access-body p { margin: 0; overflow-wrap: anywhere; }
+.pw-access-what { font-size: 16px; color: var(--t-ink); }
+.pw-access-more { min-height: var(--t-tap); margin-top: 8px; }
 .pw-task-note { margin: 6px 0 0; font-size: 14px; color: var(--t-ink-2); }

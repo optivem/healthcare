@@ -23,6 +23,7 @@
     "summary-edited": "Summary edited",
     "summary-rejected": "Summary rejected",
     "task-understood": "Patient understands",
-    "task-questions": "Patient has questions"
+    "task-questions": "Patient has questions",
+    "record-viewed": "Record viewed"
   }
 }

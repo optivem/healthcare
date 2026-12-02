@@ -163,6 +163,12 @@ export function acknowledgeFlag(db: ClinicDb, flagId: string, note: string): Cli
   );
 }
 
+/** The clinician opened the record: logged once per visit with who and when, so the patient can see who looked at it (REQ-PV-6). */
+export function viewRecord(db: ClinicDb, id: string, by: Actor = "clinician"): ClinicDb {
+  if (!patientOf(db, id)) return db;
+  return withAudit(db, [{ by, kind: "record-viewed", patientId: id, what: T("Record viewed", "Картон прегледан") }]);
+}
+
 // ---- The patient's next-step tasks (REQ-PV-5) -------------------------------------------------------------------------------
 
 /** The patient answers one task of their next step: "I understand" or "I have questions". The answer keeps who and when and goes

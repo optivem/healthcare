@@ -101,7 +101,7 @@ export interface Summary {
 export type AuditKind =
   | "rule-published" | "flag-raised" | "flag-acknowledged" | "stage-changed" | "record-entry"
   | "summary-drafted" | "summary-approved" | "summary-edited" | "summary-rejected"
-  | "task-understood" | "task-questions";
+  | "task-understood" | "task-questions" | "record-viewed";
 export interface AuditEntry {
   id: string;
   at: DateTimeStr;

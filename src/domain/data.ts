@@ -166,6 +166,8 @@ const auditEntries = (db: Omit<ClinicDb, "audit">): AuditEntry[] => {
   }
   const entry = (patientId: string, date: string, id: string, en: string, sr: string) =>
     out.push({ at: at(date, "09:30:00"), by: C, kind: "record-entry", patientId, what: T(en, sr), after: id });
+  // The clinician opened the record on the day of the first visit (REQ-PV-6).
+  db.visits.forEach((v) => out.push({ at: at(v.date, "09:20:00"), by: C, kind: "record-viewed", patientId: v.patientId, what: T("Record viewed", "Картон прегледан") }));
   db.visits.forEach((v) => entry(v.patientId, v.date, v.id, "Visit recorded", "Унет преглед"));
   db.labs.forEach((l) => entry(l.patientId, l.date, l.id, `Lab result recorded: TSH ${l.tsh}, free T4 ${l.ft4}`, `Унет налаз: ТСХ ${l.tsh}, слободни Т4 ${l.ft4}`));
   db.scans.forEach((s) => entry(s.patientId, s.date, s.id, "Ultrasound recorded", "Унет ултразвучни налаз"));

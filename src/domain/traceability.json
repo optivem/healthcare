@@ -345,6 +345,33 @@
       ]
     },
     {
+      "id": "REQ-PV-6",
+      "section": "Patient view",
+      "text": "\"Who looked at my record\": a short list on the patient view, newest first, built from the patient's own audit entries: who (name and role), what (looked at the record, approved a summary, changed the stage) and when. A clinician opening a record is logged in the audit trail once per visit (not on every re-render) with who and when. Entries about rules, flags, rule versions and AI drafts, and other patients' entries, never appear. 44px tap targets, no horizontal scroll at 360px; English and Serbian.",
+      "tests": [
+        {
+          "title": "[REQ-PV-6] the patient sees who looked at the record, what they did and when",
+          "file": "tests/acceptance/record-access.spec.ts"
+        },
+        {
+          "title": "[REQ-PV-6] a clinician opening a record is logged once per visit, not on every re-render",
+          "file": "tests/acceptance/record-access.spec.ts"
+        },
+        {
+          "title": "[REQ-PV-6] approving a summary and changing the stage show up; drafts, flags and rules never do",
+          "file": "tests/acceptance/record-access.spec.ts"
+        },
+        {
+          "title": "[REQ-PV-6] a patient sees only their own entries",
+          "file": "tests/acceptance/record-access.spec.ts"
+        },
+        {
+          "title": "[REQ-PV-6] at 360px the list fits with no horizontal scroll and 44px targets, in Serbian (${theme})",
+          "file": "tests/acceptance/record-access.spec.ts"
+        }
+      ]
+    },
+    {
       "id": "REQ-RULE-1",
       "section": "Versioned clinical rules",
       "text": "A rule has an ID, a version, a threshold, a valid-from date and who published it. Versions are never edited; a change publishes a new version.",
