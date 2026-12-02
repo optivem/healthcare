@@ -1,6 +1,6 @@
 # Healthcare
 
-A phone-first demo web app for one thyroid-care treatment pathway at an invented clinic, "Клиника Тироида" (Thyroid Clinic): stages from first visit to a stable dose, versioned clinical rules that raise flags, an audit trail, a calm patient view and an AI-drafted summary that a clinician approves. English and Serbian Cyrillic. AI suggests, a person decides. All data is invented; this is not medical advice.
+"Ultrasound & Lab Follow-up" ("Праћење ултразвука и лабораторије"): a phone-first demo web app for following patients through ultrasound and lab results at an invented clinic, "Дијагностички центар" (Diagnostic Centre). The example pathway is thyroid follow-up: stages from first visit to a stable dose, versioned clinical rules that raise flags, an audit trail, a calm patient view and an AI-drafted summary that a clinician approves. English and Serbian Cyrillic. AI suggests, a person decides. All data is invented; this is not medical advice.
 
 Live demo: https://healthcare.optivem.com. Part of [Optivem demos](https://demo.optivem.com). This repo follows the [demo-app standard](https://github.com/optivem/demo#the-demo-app-standard).
 

@@ -1,6 +1,6 @@
 # Healthcare
 
-Phone-first demo app for one thyroid-care pathway at an invented clinic, "Клиника Тироида" (Thyroid Clinic). The clinician works the patient list, record, rules and audit trail; the patient sees a calm view of their own pathway; the AI drafts a summary, a person decides.
+Phone-first demo app "Ultrasound & Lab Follow-up" ("Праћење ултразвука и лабораторије"): following patients through ultrasound and lab results at an invented clinic, "Дијагностички центар" (Diagnostic Centre), with thyroid follow-up as the one example pathway. The clinician works the patient list, record, rules and audit trail; the patient sees a calm view of their own pathway; the AI drafts a summary, a person decides.
 
 Vite + React + TypeScript, React Router, i18next (English default, Serbian Cyrillic), Tailwind 4 + Radix + shadcn-style `src/components/ui/`, Mock Service Worker for the demo API. What it must do: [`docs/requirements.md`](docs/requirements.md). Architecture and shared parts: [`docs/components.md`](docs/components.md). Constraints for every screen: [`docs/demo-constraints.md`](docs/demo-constraints.md). Live demo: https://healthcare.optivem.com.
 
