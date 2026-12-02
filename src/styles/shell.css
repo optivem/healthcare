@@ -100,3 +100,12 @@
 .patient-select { font: inherit; color: var(--t-chrome-ink); background: var(--t-chrome); border: 1px solid var(--t-chrome-muted); border-radius: var(--t-radius-btn); min-height: var(--t-tap); max-width: 104px; min-width: 0; padding: 0 6px; cursor: pointer; }
 @media (min-width: 900px) { .patient-select { max-width: 220px; padding: 0 8px; } }
 @media (max-width: 419px) { .patient-select { max-width: 86px; } }
+/* Phone top bar: the patient's first name shown in full, the native select laid invisibly over it (same pattern as the role badge). */
+.patient-pick { position: relative; display: inline-flex; align-items: center; gap: 2px; flex: none; min-height: var(--t-tap); padding: 0 4px 0 6px; border: 1px solid var(--t-chrome-muted); border-radius: var(--t-radius-btn); color: var(--t-chrome-ink); }
+.patient-pick:hover { background: var(--t-chrome-hover); }
+.patient-pick:focus-within { outline: 2px solid var(--t-accent); outline-offset: 2px; }
+.patient-name { white-space: nowrap; font-weight: 600; }
+.patient-chevron { width: 14px; height: 14px; flex: none; color: var(--t-chrome-muted); }
+.patient-pick .patient-select { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; opacity: 0; padding: 0; }
+/* Narrow phones: tighter top-bar gaps so the menu, badge, first name, language and theme fit at 360px. */
+@media (max-width: 419px) { .topbar { gap: 4px; padding: 6px 4px; } .topbar .role-group { gap: 4px; } }

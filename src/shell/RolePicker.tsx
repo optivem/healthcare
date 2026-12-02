@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { ChevronDown } from "lucide-react";
 import { langOf } from "@/i18n";
 import { PICKER_PATIENTS, ROLES, isPatientId, isRole } from "@/lib/roles";
 import { useRole } from "@/lib/useRole";
@@ -7,7 +8,8 @@ const initials = (name: string) => name.split(/[\s.]+/).filter(Boolean).slice(-2
 
 /**
  * Who is using the app: the clinician or a patient (then a second select picks which of the invented patients). Native selects, so phones get their own picker.
- * `compact` (phone top bar): a 44px badge with the person's initials, the role select laid over it, the patient select next to it.
+ * `compact` (phone top bar): a 44px badge with the person's initials, the role select laid over it; next to it the patient's first name
+ *   in full, with the patient select laid over the name (its list still shows full names).
  * `full` (desktop bar, from 900px): the badge next to visible selects.
  * Test ids: `role-select-top|side`, `patient-select-top|side`.
  */
@@ -39,13 +41,20 @@ export function RolePicker({ variant }: { variant: "compact" | "full" }) {
     </select>
   );
   if (variant === "compact") {
+    const patientName = PICKER_PATIENTS.find((p) => p.id === patientId)?.name[lang] ?? "";
     return (
       <span className="role-group">
         <label className="role-pick compact" title={current} data-current-role={role}>
           <span className="role-badge" aria-hidden="true">{initials(person)}</span>
           {select}
         </label>
-        {patientSelect}
+        {patientSelect && (
+          <label className="patient-pick" title={patientName}>
+            <span className="patient-name" aria-hidden="true">{patientName.split(" ")[0]}</span>
+            <ChevronDown className="patient-chevron" aria-hidden="true" />
+            {patientSelect}
+          </label>
+        )}
       </span>
     );
   }
