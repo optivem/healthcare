@@ -171,7 +171,8 @@
     "low": "Low",
     "ok": "In range",
     "none": "No lab results yet.",
-    "band": "reference"
+    "band": "reference",
+    "imported": "Lab import · {{file}}"
   },
   "scans": {
     "title": "Ultrasound scans",

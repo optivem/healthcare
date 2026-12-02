@@ -21,6 +21,7 @@
     "patients": "Patients",
     "rules": "Rules",
     "audit": "Audit trail",
+    "lab-import": "Lab import",
     "my-pathway": "My pathway",
     "requirements": "Requirements"
   },
@@ -62,7 +63,8 @@
     "current": "You: {{person}}, {{role}}",
     "patient": "Patient",
     "ai": "AI assistant",
-    "system": "System (rule)"
+    "system": "System (rule)",
+    "labImport": "Lab import"
   },
   "access": {
     "title": "This page is for the clinician",

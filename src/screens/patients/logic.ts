@@ -100,8 +100,8 @@ export function advance(db: ClinicDb, id: string): ClinicDb {
   );
 }
 
-const recorded = (db: ClinicDb, id: string, entryId: string, en: string, sr: string): ClinicDb =>
-  withAudit(db, [{ by: "clinician", kind: "record-entry", patientId: id, what: T(en, sr), after: entryId }]);
+const recorded = (db: ClinicDb, id: string, entryId: string, en: string, sr: string, by: Actor = "clinician"): ClinicDb =>
+  withAudit(db, [{ by, kind: "record-entry", patientId: id, what: T(en, sr), after: entryId }]);
 /** After any new entry: a dose change may have gone without a TSH for too long. */
 const finish = (db: ClinicDb, id: string): ClinicDb => raiseFlags(db, flagsForOverdue(db, id));
 const idFor = (kind: "visit" | "lab" | "scan" | "tr", id: string, taken: readonly string[]) => nextId(`${id}-${kind}-`, taken);
@@ -111,9 +111,14 @@ export function recordVisit(db: ClinicDb, id: string, notes: string): ClinicDb {
   return finish(recorded({ ...db, visits: [...db.visits, entry] }, id, entry.id, "Visit recorded", "Унет преглед"), id);
 }
 
-export function recordLab(db: ClinicDb, id: string, v: { date: DateStr; tsh: number; ft4: number }): ClinicDb {
-  const entry: Lab = { id: idFor("lab", id, db.labs.map((l) => l.id)), patientId: id, date: v.date, by: "clinician", tsh: v.tsh, ft4: v.ft4 };
-  const next = recorded({ ...db, labs: [...db.labs, entry] }, id, entry.id, `Lab result recorded: TSH ${v.tsh}, free T4 ${v.ft4}`, `Унет налаз: ТСХ ${v.tsh}, слободни Т4 ${v.ft4}`);
+/** A new lab result (TSH mIU/L, free T4 pmol/L); the rules valid on its date run and raise flags. With `file` it comes from a lab file
+ *  import: the entry and its audit line are by "lab-import" and keep the file name (REQ-LAB-2). */
+export function recordLab(db: ClinicDb, id: string, v: { date: DateStr; tsh: number; ft4: number }, file?: string): ClinicDb {
+  const by: Actor = file ? "lab-import" : "clinician";
+  const entry: Lab = { id: idFor("lab", id, db.labs.map((l) => l.id)), patientId: id, date: v.date, by, tsh: v.tsh, ft4: v.ft4, ...(file ? { file } : {}) };
+  const next = file
+    ? recorded({ ...db, labs: [...db.labs, entry] }, id, entry.id, `Lab result imported from ${file}: TSH ${v.tsh}, free T4 ${v.ft4}`, `Налаз увезен из ${file}: ТСХ ${v.tsh}, слободни Т4 ${v.ft4}`, by)
+    : recorded({ ...db, labs: [...db.labs, entry] }, id, entry.id, `Lab result recorded: TSH ${v.tsh}, free T4 ${v.ft4}`, `Унет налаз: ТСХ ${v.tsh}, слободни Т4 ${v.ft4}`);
   return finish(raiseFlags(next, flagsForLab(next, entry)), id);
 }
 

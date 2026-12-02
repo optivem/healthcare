@@ -6,6 +6,7 @@ import { expect, test, type Page } from '@playwright/test';
 const routes: { path: string; en: string; sr: string }[] = [
   { path: '/', en: 'Home', sr: 'Почетна' },
   { path: '/patients', en: 'Patients', sr: 'Пацијенти' },
+  { path: '/lab-import', en: 'Lab import', sr: 'Увоз налаза' },
   { path: '/rules', en: 'Rules', sr: 'Правила' },
   { path: '/audit', en: 'Audit trail', sr: 'Евиденција промена' },
   { path: '/my-pathway', en: 'My pathway', sr: 'Мој ток лечења' },
@@ -71,8 +72,8 @@ test('phone drawer opens, navigates and closes', async ({ page }) => {
   await expect(drawer.getByText('Клиника', { exact: true })).toBeVisible();
   await expect(drawer.getByText('О апликацији')).toBeVisible();
   // The clinician sees the clinic area and the requirements, each link with a decorative line icon.
-  await expect(drawer.locator('.nav-link')).toHaveCount(5);
-  await expect(drawer.locator('.nav-link svg[aria-hidden="true"]')).toHaveCount(5);
+  await expect(drawer.locator('.nav-link')).toHaveCount(6);
+  await expect(drawer.locator('.nav-link svg[aria-hidden="true"]')).toHaveCount(6);
   await expectNoHorizontalScroll(page);
   await drawer.getByRole('link', { name: 'Правила' }).click();
   await expect(page).toHaveURL(/\/rules$/);
@@ -144,8 +145,8 @@ test('home tiles follow the role and carry decorative icons', async ({ page }) =
   const errors = collectErrors(page);
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/?lang=en&theme=light&role=clinician');
-  await expect(page.locator('[data-module]')).toHaveCount(4);
-  await expect(page.locator('[data-module] .hm-ico svg[aria-hidden="true"]')).toHaveCount(4);
+  await expect(page.locator('[data-module]')).toHaveCount(5);
+  await expect(page.locator('[data-module] .hm-ico svg[aria-hidden="true"]')).toHaveCount(5);
   await page.goto('/?role=patient&patient=p1');
   await expect(page.locator('[data-module]')).toHaveCount(2);
   expect(errors).toEqual([]);

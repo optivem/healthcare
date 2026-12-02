@@ -1,0 +1,51 @@
+{
+  "guard": "The file only suggests results: you check the preview and decide what is saved. Every import is in the audit trail.",
+  "lead": "Results arrive from the lab as a file. Check every row before anything is saved.",
+  "disclaimer": "Invented data, simplified limits and unit conversion. Not medical advice.",
+  "file": {
+    "title": "Lab file",
+    "format": "A CSV file with the columns {{columns}}. TSH in mIU/L; free T4 in pmol/L or {{ngdl}} (converted: 1 {{ngdl}} = {{factor}} pmol/L).",
+    "choose": "Choose a CSV file",
+    "sample": "Use the sample file",
+    "download": "Download the sample file",
+    "loadError": "The sample file could not be loaded."
+  },
+  "preview": {
+    "title": "Preview: nothing is saved yet",
+    "counts": "{{rows}} rows: {{valid}} valid, {{rejected}} with errors.",
+    "note": "Only valid rows are saved. Rows with errors are left out; fix them in the file and import it again.",
+    "save_one": "Save {{count}} valid row",
+    "save_other": "Save {{count}} valid rows",
+    "fileError": {
+      "empty": "The file is empty.",
+      "columns": "The first line must name the columns {{columns}}."
+    }
+  },
+  "row": {
+    "line": "Line {{line}}",
+    "valid": "Valid",
+    "rejected": "Rejected",
+    "noMatch": "No patient with this ID",
+    "date": "Date",
+    "ft4": "Free T4"
+  },
+  "field": {
+    "patient": "patient ID",
+    "date": "date",
+    "tsh": "TSH",
+    "ft4": "free T4"
+  },
+  "error": {
+    "unknownPatient": "Unknown patient: no patient has this ID.",
+    "missingValue": "Missing value: {{field}}.",
+    "unknownUnit": "Unknown unit for {{field}}.",
+    "impossibleValue": "Impossible value: {{field}}.",
+    "duplicate": "Duplicate result: this patient already has a result on this date."
+  },
+  "result": {
+    "title": "Import saved",
+    "counts": "{{file}}: {{saved}} rows saved as lab results by lab import, {{rejected}} rejected. The import is in the audit trail.",
+    "noFlags": "No flag",
+    "note": "Each result was checked by the rule versions valid on its date; the flags are on the patient's record for review."
+  }
+}

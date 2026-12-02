@@ -40,6 +40,15 @@ The role and the patient are picked in the top bar (`?role=clinician|patient&pat
 - **REQ-CW-6** Every flag has a severity (info, warning or urgent): each rule version carries one and a flag keeps the severity of the version that raised it. Severity is shown by text and icon, not colour alone. An urgent open flag shows a banner at the top of the record and puts the patient first in the patient list. The rules screen shows each version's severity, the audit trail records it, and saved demo data without a severity loads as "warning".
 - **REQ-CW-7** Every flag has a "Why?" control that shows, step by step and in plain words, how the rule reached it: the input (value, unit, date and which result), the rule ID and the version valid on that date, the comparison with the threshold and any other condition, and the result. Each lab result has the same "Why?" for every lab rule, so a result that raised no flag is explained too. When a newer version applies today, it also shows what that version would say, without changing the flag or the result. The explanation reuses the rule evaluation that raises flags; the patient view shows no rules. The control is a 44px tap target and works at 360px with no horizontal scroll.
 
+## Lab import
+
+Results arrive from the lab as a file (CSV), not typed by hand. A sample file with invented patients is in `public/samples/lab-results.csv`.
+
+- **REQ-LAB-1** The clinician uploads a CSV with the columns `patient_id`, `date`, `tsh`, `tsh_unit`, `ft4`, `ft4_unit` (or uses the sample file) and sees a preview before anything is saved: each row matched to a patient, units checked and converted to the record's units (TSH mIU/L; free T4 pmol/L, ng/dL × 12.871), and the errors of each row: unknown patient, missing value, unknown unit, impossible value (an impossible or future date, a number outside the plausible limits) and duplicate result (the patient already has a result on that date, in the record or earlier in the file).
+- **REQ-LAB-2** Only valid rows are saved. Each becomes a lab entry by "lab import" with the file name, shown on the record; the rule versions valid on the result's date run (the same checks as a typed-in result) and the flags appear with their severity. A file with no valid row saves nothing.
+- **REQ-LAB-3** The import itself is logged in the audit trail with who and when, the file name, the rows saved and the rows rejected; each saved result and each flag it raised is logged too.
+- **REQ-LAB-4** The import works at 360px with no horizontal scroll: the preview is one card per row, the buttons are 44px tap targets; English and Serbian. Only the clinician can import.
+
 ## Patient view
 
 - **REQ-PV-1** A calm view of the patient's own pathway: the six stages, where they are, what comes next and when.

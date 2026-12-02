@@ -403,6 +403,7 @@ function LabsCard({ db, id }: { db: ClinicDb; id: string }) {
                 <span className="mono" data-testid="lab-row-date">{l.date}</span>
                 <span>{t("labs.tsh")} <b data-testid="lab-tsh-value">{l.tsh.toFixed(1)}</b> <small>{tsh.unit}</small> <span className={`tag ${state(l.tsh, tsh.min, tsh.max) === "ok" ? "ok" : "warn"}`}>{t(`labs.${state(l.tsh, tsh.min, tsh.max)}`)}</span></span>
                 <span>{t("labs.ft4")} <b data-testid="lab-ft4-value">{l.ft4.toFixed(1)}</b> <small>{ft4.unit}</small> <span className={`tag ${state(l.ft4, ft4.min, ft4.max) === "ok" ? "ok" : "warn"}`}>{t(`labs.${state(l.ft4, ft4.min, ft4.max)}`)}</span></span>
+                {l.file && <span className="tag info" data-testid="lab-row-source" data-file={l.file}>{t("labs.imported", { file: l.file })}</span>}
                 <WhyToggle testId="lab-why">
                   <p className="why-lead">{t("why.labLead")}</p>
                   {explainLab(db, l).map((ex) => <WhySteps key={ex.ruleId} ex={ex} />)}

@@ -23,7 +23,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
  * The current role and who the viewer is.
  * - `role`: "clinician" | "patient"; `patientId`: the picked sample patient (meaningful when the role is patient).
  * - `person` / `label`: the invented person and role name in the active language (for a patient, the patient's own name).
- * - `who(actor)`: "Dr. Jelena Marković (Clinician)", "AI assistant", "System", for the audit trail and the record.
+ * - `who(actor)`: "Dr. Jelena Marković (Clinician)", "AI assistant", "System", "Lab import", for the audit trail and the record.
  */
 export function useRole() {
   const ctx = useContext(RoleContext);
@@ -39,6 +39,7 @@ export function useRole() {
     if (actor === "patient") return t("role.patient");
     if (actor === "ai") return t("role.ai");
     if (actor === "system") return t("role.system");
+    if (actor === "lab-import") return t("role.labImport");
     return undefined;
   };
   return { role, setRole: ctx?.setRole ?? (() => {}), patientId, setPatientId: ctx?.setPatientId ?? (() => {}), person, label: def.label[lang], who, roles: ROLES };

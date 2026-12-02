@@ -28,6 +28,7 @@ Picked in the shell and set with `?role=clinician|patient&patient=p1..p7`; the c
 - The state lives in localStorage under `healthcare-demo:v1` with a schema version. `resetDemoData()` clears it and every `useApi` reloads.
 - Anything else under `/api` answers 404.
 - One endpoint for the whole clinic instead of the standard's `/api/<slug>` per screen is a documented exception (README, "Deviations from the demo-app standard"): every clinic screen reads and changes the same patient record, and one document keeps a stage move, its flag and its audit entry consistent.
+- `public/samples/` holds sample files served as static files (the lab file of the lab-import screen, REQ-LAB-1).
 - `public/mockServiceWorker.js` is served as a static file, so the mock API also runs in production and under Playwright.
 
 ## Adding a screen

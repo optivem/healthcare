@@ -24,6 +24,7 @@
     "summary-rejected": "Summary rejected",
     "task-understood": "Patient understands",
     "task-questions": "Patient has questions",
-    "record-viewed": "Record viewed"
+    "record-viewed": "Record viewed",
+    "lab-import": "Lab file imported"
   }
 }

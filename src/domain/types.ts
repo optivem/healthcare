@@ -8,8 +8,8 @@ export type StageId = 1 | 2 | 3 | 4 | 5 | 6;
 export type DateStr = string;
 /** ISO date and time, `YYYY-MM-DDTHH:mm:ssZ`. */
 export type DateTimeStr = string;
-/** Who did something: the clinician, the patient, the AI assistant or the system (a rule raising a flag). */
-export type Actor = "clinician" | "patient" | "ai" | "system";
+/** Who did something: the clinician, the patient, the AI assistant, the system (a rule raising a flag) or a lab file import (REQ-LAB-2). */
+export type Actor = "clinician" | "patient" | "ai" | "system" | "lab-import";
 
 export interface Patient {
   id: string;            // p1 .. p7
@@ -36,7 +36,8 @@ export interface NextTask {
 }
 
 export interface Visit { id: string; patientId: string; date: DateStr; by: Actor; notes: Text }
-export interface Lab { id: string; patientId: string; date: DateStr; by: Actor; tsh: number; ft4: number }
+/** A lab result; TSH in mIU/L, free T4 in pmol/L. `file` is the lab file it was imported from (by "lab-import", REQ-LAB-2). */
+export interface Lab { id: string; patientId: string; date: DateStr; by: Actor; tsh: number; ft4: number; file?: string }
 export interface Nodule { sizeMm: number; tirads: 1 | 2 | 3 | 4 | 5 }
 export interface Scan { id: string; patientId: string; date: DateStr; by: Actor; nodules: Nodule[]; findings: Text }
 export type TreatmentKind = "start" | "dose" | "watch" | "biopsy";
@@ -106,7 +107,7 @@ export interface Summary {
 export type AuditKind =
   | "rule-published" | "flag-raised" | "flag-acknowledged" | "stage-changed" | "record-entry"
   | "summary-drafted" | "summary-approved" | "summary-edited" | "summary-rejected"
-  | "task-understood" | "task-questions" | "record-viewed";
+  | "task-understood" | "task-questions" | "record-viewed" | "lab-import";
 export interface AuditEntry {
   id: string;
   at: DateTimeStr;
