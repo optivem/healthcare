@@ -33,6 +33,8 @@ export type TreatmentKind = "start" | "dose" | "watch" | "biopsy";
 export interface Treatment { id: string; patientId: string; date: DateStr; by: Actor; kind: TreatmentKind; doseUg?: number; note: Text }
 
 export type RuleId = "TSH-HIGH" | "TSH-LOW-TREATED" | "FT4-LOW" | "NODULE-SIZE" | "LABS-OVERDUE";
+/** How pressing a flag is (REQ-CW-6). Each rule version carries one; a flag keeps the severity of the version that raised it. */
+export type Severity = "info" | "warning" | "urgent";
 /** One immutable version of a rule (REQ-RULE-1). `threshold` is the number the rule compares with; `unit` is shown next to it. */
 export interface RuleVersion {
   ruleId: RuleId;
@@ -44,6 +46,8 @@ export interface RuleVersion {
   validFrom: DateStr;
   publishedBy: Actor;
   publishedOn: DateStr;
+  /** The severity of every flag this version raises (REQ-CW-6). */
+  severity: Severity;
   title: Text;
   description: Text;
 }
@@ -58,6 +62,8 @@ export interface Flag {
   value: number;
   threshold: number;
   unit: RuleVersion["unit"];
+  /** Copied from the rule version that raised it; a later version never changes it (REQ-CW-6). */
+  severity: Severity;
   /** The id of the lab / scan / treatment entry that raised it. */
   entryId: string;
   date: DateStr;
@@ -92,6 +98,8 @@ export interface AuditEntry {
   patientId?: string;
   ruleId?: RuleId;
   ruleVersion?: number;
+  /** The severity of the rule version or flag the entry is about (REQ-CW-6). */
+  severity?: Severity;
   what: Text;
   before?: string;
   after?: string;

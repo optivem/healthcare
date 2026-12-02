@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AccessDenied } from "@/components/AccessDenied";
+import { SeverityBadge } from "@/components/SeverityBadge";
 import { langOf } from "@/i18n";
 import { PageHead } from "@/module-template/PageHead";
 import { ResponsibleAiNote } from "@/module-template/ResponsibleAiNote";
@@ -56,11 +57,12 @@ function Audit() {
                 {rows.length === 0 && <EmptyState pending compact title={t("none")} />}
                 <ol className="audit-list">
                   {rows.map((a) => (
-                    <li key={a.id} data-testid="audit-entry" data-kind={a.kind} data-patient={a.patientId ?? ""} data-rule={a.ruleId ?? ""} data-version={a.ruleVersion ?? ""}>
+                    <li key={a.id} data-testid="audit-entry" data-kind={a.kind} data-patient={a.patientId ?? ""} data-rule={a.ruleId ?? ""} data-version={a.ruleVersion ?? ""} data-severity={a.severity ?? ""}>
                       <div className="au-head">
                         <span className="tag info">{t(`kind.${a.kind}`)}</span>
                         <time className="mono" data-testid="audit-time" dateTime={a.at}>{a.at.slice(0, 10)} {a.at.slice(11, 16)}</time>
                         <span className="muted small" data-testid="audit-by">{who(a.by)}</span>
+                        {a.severity && <SeverityBadge severity={a.severity} testId="audit-severity" />}
                       </div>
                       <p className="au-what" data-testid="audit-what">{a.what[lang]}</p>
                       {(a.patientId || a.ruleId) && (

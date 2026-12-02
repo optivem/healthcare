@@ -67,7 +67,7 @@
     {
       "id": "REQ-CW-1",
       "section": "Clinician workspace",
-      "text": "Patient list: name, age, current stage, next step with date, number of open flags. Sorted by open flags, then next date.",
+      "text": "Patient list: name, age, current stage, next step with date, number of open flags. Sorted by open flags, then next date (patients with an urgent open flag first, REQ-CW-6).",
       "tests": [
         {
           "title": "[REQ-CW-1] the patient list shows name, age, stage, next step with date and open flags",
@@ -164,6 +164,49 @@
         {
           "title": "[REQ-CW-5] the heading and panel are in Serbian",
           "file": "tests/acceptance/clinician.spec.ts"
+        }
+      ]
+    },
+    {
+      "id": "REQ-CW-6",
+      "section": "Clinician workspace",
+      "text": "Every flag has a severity (info, warning or urgent): each rule version carries one and a flag keeps the severity of the version that raised it. Severity is shown by text and icon, not colour alone. An urgent open flag shows a banner at the top of the record and puts the patient first in the patient list. The rules screen shows each version's severity, the audit trail records it, and saved demo data without a severity loads as \"warning\".",
+      "tests": [
+        {
+          "title": "[REQ-CW-6] each flag shows the severity of the rule version that raised it, by word and icon",
+          "file": "tests/acceptance/severity.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-6] an urgent open flag shows a banner at the top of the record until it is acknowledged, at 360px (${theme})",
+          "file": "tests/acceptance/severity.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-6] a record without an urgent open flag has no banner",
+          "file": "tests/acceptance/severity.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-6] a patient with an urgent open flag sorts first in the patient list",
+          "file": "tests/acceptance/severity.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-6] each rule version carries a severity; a new version may change it and old flags keep theirs",
+          "file": "tests/acceptance/severity.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-6] the audit trail records the severity of rule publications, raised and acknowledged flags",
+          "file": "tests/acceptance/severity.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-6] demo data saved before severities existed still loads, as warning",
+          "file": "tests/acceptance/severity.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-6] severity and the banner are in Serbian",
+          "file": "tests/acceptance/severity.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-6] the patient never sees flags or their severity",
+          "file": "tests/acceptance/severity.spec.ts"
         }
       ]
     },

@@ -1,5 +1,5 @@
 // Fixed reference facts of the demo (not stored, not mutable). Screens may import these directly.
-import type { StageId, Text } from "./types";
+import type { Severity, StageId, Text } from "./types";
 
 /** The demo's "today"; sample dates are relative to it. */
 export const TODAY = "2026-12-01";
@@ -31,3 +31,8 @@ export const DISCLAIMER: Text = {
 
 /** The name of a stage (English and Serbian). */
 export const stageName = (n: number): Text => STAGES.find((s) => s.id === n)?.name ?? { en: "", sr: "" };
+
+/** Flag severities, most pressing first (REQ-CW-6). */
+export const SEVERITIES: readonly Severity[] = ["urgent", "warning", "info"];
+/** The severity of a rule version or flag saved before severities existed. */
+export const DEFAULT_SEVERITY: Severity = "warning";

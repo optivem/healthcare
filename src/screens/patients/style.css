@@ -3,6 +3,7 @@
 /* Last TSH in the patient list: a 44px link to the record's lab card; its own full-width line in the phone card. */
 .pl-tsh-link { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: var(--t-tap); }
 .pl-tsh-link > span { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+.pl-flags { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 #labs { scroll-margin-top: 72px; }
 @media (max-width: 480px) {
   table.stack-table tr:has(> .pl-tsh) { grid-template-areas: "party amount" "status date" "note note" "tsh tsh" "more more" "act act"; }
@@ -20,7 +21,18 @@
 
 .flag-list, .lab-list, .scan-list, .dose-list, .timeline, .summary-sources { list-style: none; margin: 0; padding: 0; }
 .flag-item { border: 1px solid var(--t-border); border-left: 4px solid var(--t-accent); border-radius: var(--t-radius-card); padding: 12px; margin: 0 0 10px; }
+.flag-item.open.flag-sev-info { border-left-color: var(--t-info); }
+.flag-item.open.flag-sev-urgent { border-left-color: var(--t-danger); }
 .flag-item.acked { border-left-color: var(--t-success); }
+#flags { scroll-margin-top: 72px; }
+
+/* Urgent open flags: a banner at the top of the record (REQ-CW-6). */
+.urgent-banner { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 12px; padding: 12px 14px; border: 1px solid var(--t-danger); border-left-width: 4px; border-radius: var(--t-radius-card); background: var(--t-danger-bg); color: var(--t-ink); }
+.urgent-banner > svg { flex: none; width: 22px; height: 22px; margin-top: 2px; color: var(--t-danger); }
+.urgent-banner h2 { margin: 0 0 4px; font-size: 16px; color: var(--t-danger); }
+.urgent-banner ul { list-style: none; margin: 0; padding: 0; }
+.urgent-banner li { overflow-wrap: anywhere; }
+.urgent-banner a { display: inline-flex; align-items: center; min-height: var(--t-tap); font-weight: 600; }
 .flag-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .flag-title { margin: 6px 0; overflow-wrap: anywhere; }
 .flag-facts { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0 0 8px; }

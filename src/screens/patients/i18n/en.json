@@ -10,7 +10,7 @@
     "date": "Date",
     "flags": "Open flags",
     "flagsWord": "open flags",
-    "sortNote": "Sorted by open flags, then by next date.",
+    "sortNote": "Urgent flags first, then by open flags, then by next date.",
     "lastTsh": "Last TSH",
     "tsh": "TSH",
     "noTsh": "No TSH yet",
@@ -89,6 +89,11 @@
     "note": "Note",
     "ack": "Acknowledge",
     "ackNote": "Note: {{note}}"
+  },
+  "urgent": {
+    "title": "Urgent: open flags need review",
+    "review": "Review the flags",
+    "note": "Simplified, invented thresholds. Not medical advice."
   },
   "timeline": {
     "title": "Record, newest first",

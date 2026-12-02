@@ -6,9 +6,10 @@ import { ResponsibleAiNote } from "@/module-template/ResponsibleAiNote";
 import { StackTable } from "@/module-template/StackTable";
 import { ClinicScreen } from "@/lib/useClinic";
 import { REFERENCE_RANGE, stageName } from "@/domain/constants";
-import { labsOf, openFlagCount, sortPatients, tshState } from "./logic";
+import { SeverityBadge } from "@/components/SeverityBadge";
+import { labsOf, openFlagCount, sortPatients, tshState, urgentOpenFlags } from "./logic";
 
-/** The clinician's patient list: most open flags first, then the earliest next date (REQ-CW-1); the last TSH opens the lab trend (REQ-CW-4). */
+/** The clinician's patient list: urgent flags first (REQ-CW-6), then most open flags, then the earliest next date (REQ-CW-1); the last TSH opens the lab trend (REQ-CW-4). */
 export function PatientList() {
   const { t, i18n } = useTranslation("patients");
   const common = useTranslation().t;
@@ -34,6 +35,7 @@ export function PatientList() {
                 ]}
                 rows={sortPatients(db).map((p) => {
                   const n = openFlagCount(db, p.id);
+                  const urgent = urgentOpenFlags(db, p.id).length > 0;
                   const last = labsOf(db, p.id)[0];
                   const st = last ? tshState(last.tsh) : "ok";
                   return {
@@ -52,7 +54,10 @@ export function PatientList() {
                             <span className="sr-only">{t("list.openTrend")}</span>
                           </Link>
                         : <span key="t" className="muted" data-testid="patient-tsh-none">{t("list.noTsh")}</span>,
-                      <span key="f" className={`tag ${n ? "warn" : "ok"}`}><b data-testid="patient-flags">{n}</b>&nbsp;{t("list.flagsWord")}</span>,
+                      <span key="f" className="pl-flags">
+                        <span className={`tag ${n ? "warn" : "ok"}`}><b data-testid="patient-flags">{n}</b>&nbsp;{t("list.flagsWord")}</span>
+                        {urgent && <SeverityBadge severity="urgent" testId="patient-urgent" />}
+                      </span>,
                     ],
                   };
                 })}

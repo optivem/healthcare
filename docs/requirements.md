@@ -32,11 +32,12 @@ The role and the patient are picked in the top bar (`?role=clinician|patient&pat
 
 ## Clinician workspace
 
-- **REQ-CW-1** Patient list: name, age, current stage, next step with date, number of open flags. Sorted by open flags, then next date.
+- **REQ-CW-1** Patient list: name, age, current stage, next step with date, number of open flags. Sorted by open flags, then next date (patients with an urgent open flag first, REQ-CW-6).
 - **REQ-CW-2** Patient record: timeline of visits, labs (TSH and free T4 with a trend chart and the reference range), ultrasound scans (image and findings), treatment history (dose over time).
 - **REQ-CW-3** Open flags on the record, each with the rule, its version, the value that triggered it and the date; the clinician acknowledges a flag with a note.
 - **REQ-CW-4** Each patient-list row shows the last TSH with its range status (high, low, in range) and links to the record scrolled to the lab trend; a patient without labs shows "No TSH yet".
 - **REQ-CW-5** The record's heading is the patient's name and age, with "Patients" in the breadcrumb. A summary panel shows the stage, open flags, current dose, last TSH and free T4 with their range status, and the next date: a compact block at the top on phones, a side panel that stays in view while scrolling from 900px.
+- **REQ-CW-6** Every flag has a severity (info, warning or urgent): each rule version carries one and a flag keeps the severity of the version that raised it. Severity is shown by text and icon, not colour alone. An urgent open flag shows a banner at the top of the record and puts the patient first in the patient list. The rules screen shows each version's severity, the audit trail records it, and saved demo data without a severity loads as "warning".
 
 ## Patient view
 
@@ -49,13 +50,13 @@ The role and the patient are picked in the top bar (`?role=clinician|patient&pat
 
 Simplified, invented thresholds (reference range in this demo: TSH 0.4–4.0 mIU/L, free T4 12–22 pmol/L).
 
-| ID | Rule | v1 | v2 (from 2026-10-01) |
-|---|---|---|---|
-| TSH-HIGH | TSH above threshold → flag for the doctor | > 4.5 mIU/L | > 4.0 mIU/L |
-| TSH-LOW-TREATED | TSH below threshold while on levothyroxine → possible over-treatment | < 0.1 mIU/L | < 0.3 mIU/L |
-| FT4-LOW | Free T4 below 12 pmol/L with TSH above range → likely overt hypothyroidism | as stated | unchanged |
-| NODULE-SIZE | Nodule ≥ 10 mm with TI-RADS 4 or 5 → discuss biopsy | ≥ 10 mm | unchanged |
-| LABS-OVERDUE | No TSH within 8 weeks after a dose change → overdue follow-up | 8 weeks | unchanged |
+| ID | Rule | v1 | v2 (from 2026-10-01) | Severity |
+|---|---|---|---|---|
+| TSH-HIGH | TSH above threshold → flag for the doctor | > 4.5 mIU/L | > 4.0 mIU/L | warning |
+| TSH-LOW-TREATED | TSH below threshold while on levothyroxine → possible over-treatment | < 0.1 mIU/L | < 0.3 mIU/L | warning |
+| FT4-LOW | Free T4 below 12 pmol/L with TSH above range → likely overt hypothyroidism | as stated | unchanged | urgent |
+| NODULE-SIZE | Nodule ≥ 10 mm with TI-RADS 4 or 5 → discuss biopsy | ≥ 10 mm | unchanged | warning |
+| LABS-OVERDUE | No TSH within 8 weeks after a dose change → overdue follow-up | 8 weeks | unchanged | info |
 
 - **REQ-RULE-1** A rule has an ID, a version, a threshold, a valid-from date and who published it. Versions are never edited; a change publishes a new version.
 - **REQ-RULE-2** A result is checked by the rule version valid on the result's date.
@@ -85,7 +86,7 @@ Dates are relative to the demo's "today", 2026-12-01.
 | p1 | Ana Petrović | 34 | First visit | Tiredness and weight gain; first visit today, labs ordered. |
 | p2 | Milica Jovanović | 41 | Lab tests | TSH 7.8, free T4 13.1. Flag TSH-HIGH v2. Ultrasound booked. |
 | p3 | Jovana Ilić | 52 | Thyroid ultrasound | TSH 3.1; scan shows a 14 mm TI-RADS 4 nodule. Flag NODULE-SIZE v1. |
-| p4 | Marko Nikolić | 47 | Treatment decision | TSH 12.4, free T4 9.8. Flags TSH-HIGH v2 and FT4-LOW v1; AI summary draft waiting for approval. |
+| p4 | Marko Nikolić | 47 | Treatment decision | TSH 12.4, free T4 9.8. Flags TSH-HIGH v2 and FT4-LOW v1 (urgent); AI summary draft waiting for approval. |
 | p5 | Ivana Stojanović | 29 | Follow-up | On levothyroxine 50 → 75 µg. TSH 4.3 on 2026-09-15 was checked by TSH-HIGH **v1** (> 4.5) and raised no flag; the same value under v2 would. Latest TSH 0.2 flagged by TSH-LOW-TREATED v2. |
 | p6 | Dragana Pavlović | 63 | Follow-up | TSH 6.2 on 2026-07-10 flagged by TSH-HIGH **v1** (kept as v1 after v2 was published); dose changed 2026-09-20, no TSH since. Flag LABS-OVERDUE v1. |
 | p7 | Stefan Đorđević | 38 | Stable | Two in-range follow-ups on 75 µg; annual review 2027-09. Approved summary visible to the patient. |

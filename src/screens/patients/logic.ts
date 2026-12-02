@@ -16,6 +16,9 @@ export const treatmentsOf = (db: ClinicDb, id: string): Treatment[] => db.treatm
 export const dosesOf = (db: ClinicDb, id: string): Treatment[] => treatmentsOf(db, id).filter((t) => t.doseUg !== undefined);
 export const flagsOfPatient = (db: ClinicDb, id: string): Flag[] => db.flags.filter((f) => f.patientId === id);
 export const openFlagCount = (db: ClinicDb, id: string) => db.flags.filter((f) => f.patientId === id && f.status === "open").length;
+/** Open urgent flags of a patient, newest first (REQ-CW-6). */
+export const urgentOpenFlags = (db: ClinicDb, id: string): Flag[] =>
+  db.flags.filter((f) => f.patientId === id && f.status === "open" && f.severity === "urgent").sort(byDateDesc);
 
 export const inRange = (tsh: number) => tsh >= REFERENCE_RANGE.tsh.min && tsh <= REFERENCE_RANGE.tsh.max;
 /** Where a TSH value lies against the reference range. */
@@ -25,9 +28,11 @@ export const tshState = (tsh: number): "high" | "low" | "ok" => (tsh > REFERENCE
 export const entryIdsOf = (db: ClinicDb, id: string): string[] =>
   [...visitsOf(db, id), ...labsOf(db, id), ...scansOf(db, id), ...treatmentsOf(db, id)].map((e) => e.id);
 
-/** Patient list order: most open flags first, then the earliest next date (REQ-CW-1). */
-export const sortPatients = (db: ClinicDb): Patient[] =>
-  [...db.patients].sort((a, b) => openFlagCount(db, b.id) - openFlagCount(db, a.id) || a.next.date.localeCompare(b.next.date));
+/** Patient list order: patients with an open urgent flag first (REQ-CW-6), then most open flags, then the earliest next date (REQ-CW-1). */
+export const sortPatients = (db: ClinicDb): Patient[] => {
+  const urgent = (id: string) => (urgentOpenFlags(db, id).length ? 1 : 0);
+  return [...db.patients].sort((a, b) => urgent(b.id) - urgent(a.id) || openFlagCount(db, b.id) - openFlagCount(db, a.id) || a.next.date.localeCompare(b.next.date));
+};
 
 export type StageState = "done" | "current" | "upcoming";
 export const stageState = (p: Patient, n: StageId): StageState => (n < p.stage ? "done" : n === p.stage ? "current" : "upcoming");
@@ -145,7 +150,7 @@ export function acknowledgeFlag(db: ClinicDb, flagId: string, note: string): Cli
   if (!f || f.status !== "open" || !note.trim()) return db;
   return withAudit(
     { ...db, flags: db.flags.map((x) => (x.id === flagId ? { ...x, status: "acknowledged" as const, ack: { at: `${TODAY}T12:00:00Z`, by: "clinician" as Actor, note: note.trim() } } : x)) },
-    [{ by: "clinician", kind: "flag-acknowledged", patientId: f.patientId, ruleId: f.ruleId, ruleVersion: f.version,
+    [{ by: "clinician", kind: "flag-acknowledged", patientId: f.patientId, ruleId: f.ruleId, ruleVersion: f.version, severity: f.severity,
        what: T(`Flag ${f.ruleId} v${f.version} acknowledged`, `Ознака ${f.ruleId} в${f.version} потврђена`), before: "open", after: `acknowledged: ${note.trim()}` }],
   );
 }

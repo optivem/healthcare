@@ -36,6 +36,12 @@ h2.as-h3 { font-size: 17px; margin: 0 0 12px; }
 .tag.bad, .tag.rejected { background: var(--t-danger-bg); color: var(--t-danger); }
 .tag.warn, .tag.src-manual { background: var(--t-warn-bg); color: var(--t-warn); }
 .tag.info, .tag.src-ai { background: var(--t-info-bg); color: var(--t-info); }
+/* Flag severity (REQ-CW-6): an icon and a word, never colour alone. */
+.sev { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; font-size: 12px; font-weight: 700; line-height: 1.4; padding: 1px 8px; border: 1px solid currentColor; border-radius: var(--t-radius-chip); white-space: nowrap; vertical-align: middle; }
+.sev svg { width: 14px; height: 14px; flex: none; }
+.sev-info { background: var(--t-info-bg); color: var(--t-info); }
+.sev-warning { background: var(--t-warn-bg); color: var(--t-warn); }
+.sev-urgent { background: var(--t-danger-bg); color: var(--t-danger); }
 
 /* Responsible-AI note: the AI suggests, a person decides. */
 .guard { border-left: 4px solid var(--t-accent); background: var(--t-surface); border-top: 1px solid var(--t-border); border-right: 1px solid var(--t-border); border-bottom: 1px solid var(--t-border); padding: 10px 14px; border-radius: 0 var(--t-radius-card) var(--t-radius-card) 0; margin-bottom: 16px; }

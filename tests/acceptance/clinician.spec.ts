@@ -48,8 +48,10 @@ test('[REQ-CW-1] the patient list shows name, age, stage, next step with date an
 });
 
 test('[REQ-CW-1] the list is sorted by open flags, then by next date', async ({ page }) => {
+  // Patients with an urgent open flag come first (REQ-CW-6, severity.spec.ts).
+  const urgent = (id: string) => (seed.flags.some((f) => f.patientId === id && f.status === 'open' && f.severity === 'urgent') ? 1 : 0);
   const expected = [...seed.patients]
-    .sort((a, b) => openFlags(b.id) - openFlags(a.id) || a.next.date.localeCompare(b.next.date))
+    .sort((a, b) => urgent(b.id) - urgent(a.id) || openFlags(b.id) - openFlags(a.id) || a.next.date.localeCompare(b.next.date))
     .map((p) => p.id);
   await asClinician(page, '/patients');
   await expect(page.getByTestId('patient-list')).toBeVisible(); // wait for the data before reading the order

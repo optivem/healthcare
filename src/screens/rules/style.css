@@ -1,2 +1,7 @@
 .rules-never { margin: 0 0 16px; }
 .rule-form { margin: 0 0 12px; padding: 12px; border: 1px dashed var(--t-border); border-radius: var(--t-radius-card); }
+/* The severity of each version (REQ-CW-6): its own line in the phone card. */
+@media (max-width: 480px) {
+  table.stack-table tr:has(> .rule-sev) { grid-template-areas: "party amount" "status date" "sev sev" "note note" "more more" "act act"; }
+  table.stack-table td.rule-sev { grid-area: sev; }
+}

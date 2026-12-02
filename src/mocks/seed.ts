@@ -1,7 +1,8 @@
 // Seed data of the mock API. The clinic database (src/domain/data.ts) is imported here and only here;
 // screens get it from GET /api/clinic. The viewer's changes are stored whole (storage.ts).
 import { seedClinic } from "@/domain/data";
-import type { ClinicDb } from "@/domain/types";
+import { DEFAULT_SEVERITY, SEVERITIES } from "@/domain/constants";
+import type { ClinicDb, Severity } from "@/domain/types";
 
 export const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
@@ -23,3 +24,11 @@ export const seedDb = (): Db => ({ clinic: SLICES.clinic.seed() });
 
 /** The sample database for GET /api/clinic while nothing is saved. */
 export const clinicSeed = (): ClinicDb => seedClinic();
+
+const severityOr = (v: unknown): Severity => (SEVERITIES.includes(v as Severity) ? (v as Severity) : DEFAULT_SEVERITY);
+/** State saved before severities existed still loads: a rule version or flag without a severity is a warning (REQ-CW-6). */
+export const withSeverities = (db: ClinicDb): ClinicDb => ({
+  ...db,
+  rules: db.rules.map((r) => ({ ...r, severity: severityOr(r.severity) })),
+  flags: db.flags.map((f) => ({ ...f, severity: severityOr(f.severity) })),
+});

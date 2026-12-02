@@ -5,6 +5,12 @@
   "companyShort": "Thyroid Clinic",
   "tagline": "One thyroid-care pathway, from first visit to a stable dose",
   "footer": "Demo app. All data is invented and thresholds are simplified. Not medical advice. The AI suggests, a person decides.",
+  "severity": {
+    "label": "Severity",
+    "info": "Info",
+    "warning": "Warning",
+    "urgent": "Urgent"
+  },
   "areas": {
     "clinic": "Clinic",
     "patient": "Patient",

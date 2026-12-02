@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ChevronRight, OctagonAlert } from "lucide-react";
 import { REFERENCE_RANGE, STAGES, TODAY, stageName } from "@/domain/constants";
 import type { ClinicDb, Flag, Patient } from "@/domain/types";
 import { langOf } from "@/i18n";
@@ -12,12 +12,13 @@ import { PageHead } from "@/module-template/PageHead";
 import { ResponsibleAiNote } from "@/module-template/ResponsibleAiNote";
 import { ClinicScreen } from "@/lib/useClinic";
 import { useRole } from "@/lib/useRole";
-import { formatThreshold } from "@/screens/rules/logic";
+import { SeverityBadge } from "@/components/SeverityBadge";
+import { formatThreshold, severityRank } from "@/screens/rules/logic";
 import { LabTrend, ScanImage } from "./charts";
 import { SummaryPanel } from "./SummaryPanel";
 import {
   acknowledgeFlag, adjustDose, advance, dosesOf, flagsOfPatient, labsOf, missingFor, openFlagCount, patientOf, recordDecision, recordLab,
-  recordScan, recordVisit, scansOf, stageState, timeline, type DecisionKind,
+  recordScan, recordVisit, scansOf, stageState, timeline, urgentOpenFlags, type DecisionKind,
 } from "./logic";
 
 type Form = "visit" | "lab" | "scan" | "decision" | "dose" | null;
@@ -66,6 +67,7 @@ function Record({ db, id, update }: { db: ClinicDb; id: string; update: Update }
         heading={<><span data-testid="record-name">{p.name[lang]}</span> <span className="record-age" data-testid="record-age">{t("record.age", { age: p.age })}</span></>}
         actions={<Link className="btn" to="/patients"><ArrowLeft aria-hidden="true" />{t("record.back")}</Link>} />
       <ResponsibleAiNote small>{t("guard")}</ResponsibleAiNote>
+      <UrgentBanner db={db} id={id} />
 
       <div className="record-layout">
       <RecordPanel db={db} p={p} />
@@ -113,6 +115,32 @@ function Record({ db, id, update }: { db: ClinicDb; id: string; update: Update }
       </div>
       </div>
     </>
+  );
+}
+
+/** Open urgent flags at the top of the record, each with its rule, version, value and date, linking to the flags card (REQ-CW-6). */
+function UrgentBanner({ db, id }: { db: ClinicDb; id: string }) {
+  const { t, i18n } = useTranslation("patients");
+  const lang = langOf(i18n.language);
+  const urgent = urgentOpenFlags(db, id);
+  if (!urgent.length) return null;
+  return (
+    <section className="urgent-banner" aria-labelledby="urgent-h" data-testid="urgent-banner">
+      <OctagonAlert aria-hidden="true" />
+      <div>
+        <h2 id="urgent-h">{t("urgent.title")}</h2>
+        <ul>
+          {urgent.map((f) => (
+            <li key={f.id} data-testid="urgent-flag" data-rule={f.ruleId} data-version={f.version}>
+              <span className="mono">{f.ruleId} v{f.version}</span>: {db.rules.find((r) => r.ruleId === f.ruleId && r.version === f.version)?.title[lang] ?? ""}
+              {" "}({formatThreshold(f.value, f.unit)} {f.unit}, {f.date})
+            </li>
+          ))}
+        </ul>
+        <a href="#flags" data-testid="urgent-review">{t("urgent.review")}</a>
+        <p className="muted small">{t("urgent.note")}</p>
+      </div>
+    </section>
   );
 }
 
@@ -273,9 +301,11 @@ function DecisionForm({ doseOnly, onSave, onCancel }: { doseOnly: boolean; onSav
 
 function FlagsCard({ db, id, update }: { db: ClinicDb; id: string; update: Update }) {
   const { t } = useTranslation("patients");
-  const flags = [...flagsOfPatient(db, id)].sort((a, b) => Number(b.status === "open") - Number(a.status === "open") || b.date.localeCompare(a.date));
+  // Open flags first, the most severe first among them (REQ-CW-6), then newest first.
+  const flags = [...flagsOfPatient(db, id)].sort((a, b) => Number(b.status === "open") - Number(a.status === "open")
+    || (a.status === "open" ? severityRank(a.severity) - severityRank(b.severity) : 0) || b.date.localeCompare(a.date));
   return (
-    <section className="card" aria-labelledby="flags-h">
+    <section className="card" id="flags" aria-labelledby="flags-h">
       <h2 className="as-h3" id="flags-h">{t("flags.title")}</h2>
       {flags.length === 0 ? <p className="muted">{t("flags.none")}</p> : (
         <ul className="flag-list">{flags.map((f) => <FlagItem key={f.id} db={db} flag={f} update={update} />)}</ul>
@@ -291,10 +321,11 @@ function FlagItem({ db, flag: f, update }: { db: ClinicDb; flag: Flag; update: U
   const title = db.rules.find((r) => r.ruleId === f.ruleId && r.version === f.version)?.title[lang] ?? "";
   const open = f.status === "open";
   return (
-    <li className={`flag-item ${open ? "open" : "acked"}`} data-testid="flag-item" data-rule={f.ruleId} data-version={f.version} data-status={f.status}>
+    <li className={`flag-item ${open ? "open" : "acked"} flag-sev-${f.severity}`} data-testid="flag-item" data-rule={f.ruleId} data-version={f.version} data-status={f.status} data-severity={f.severity}>
       <div className="flag-head">
         <b className="mono" data-testid="flag-rule">{f.ruleId}</b>
         <span className="tag info" data-testid="flag-version">v{f.version}</span>
+        <SeverityBadge severity={f.severity} />
         <span className={`tag ${open ? "warn" : "ok"}`} data-testid="flag-status">{t(open ? "flags.open" : "flags.acknowledged")}</span>
       </div>
       <p className="flag-title">{title}</p>

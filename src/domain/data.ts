@@ -1,7 +1,7 @@
 // The invented sample data of the demo (docs/requirements.md). Only src/mocks/seed.ts imports this file;
 // screens read it through GET /api/clinic. All people, values and dates are invented. Not medical advice.
 import type {
-  Actor, AuditEntry, ClinicDb, Flag, Lab, Patient, RuleVersion, Scan, StageId, Summary, Text, Treatment, Visit,
+  Actor, AuditEntry, ClinicDb, Flag, Lab, Patient, RuleVersion, Scan, Severity, StageId, Summary, Text, Treatment, Visit,
 } from "./types";
 
 const T = (en: string, sr: string): Text => ({ en, sr });
@@ -93,26 +93,28 @@ const treatments = (): Treatment[] => [
 
 // ---- Rules (REQ-RULE-1): versions are never edited ------------------------------------------------------------------
 
-const rv = (ruleId: RuleVersion["ruleId"], version: number, threshold: number, unit: RuleVersion["unit"], op: RuleVersion["op"], validFrom: string, publishedOn: string, title: Text, description: Text): RuleVersion =>
-  ({ ruleId, version, threshold, unit, op, validFrom, publishedBy: C, publishedOn, title, description });
+// Severities (REQ-CW-6): likely overt hypothyroidism is urgent; the other thresholds warn; an overdue lab is information.
+const rv = (ruleId: RuleVersion["ruleId"], version: number, threshold: number, unit: RuleVersion["unit"], op: RuleVersion["op"], severity: Severity, validFrom: string, publishedOn: string, title: Text, description: Text): RuleVersion =>
+  ({ ruleId, version, threshold, unit, op, validFrom, publishedBy: C, publishedOn, severity, title, description });
 const rules = (): RuleVersion[] => {
   const V1 = ["2025-01-01", "2024-12-20"] as const;
   const V2 = ["2026-10-01", "2026-09-24"] as const;
   return [
-    rv("TSH-HIGH", 1, 4.5, "mIU/L", "above", ...V1, T("TSH above threshold: flag for the doctor", "ТСХ изнад границе: ознака за лекара"), T("TSH above 4.5 mIU/L.", "ТСХ изнад 4.5 mIU/L.")),
-    rv("TSH-HIGH", 2, 4.0, "mIU/L", "above", ...V2, T("TSH above threshold: flag for the doctor", "ТСХ изнад границе: ознака за лекара"), T("TSH above 4.0 mIU/L.", "ТСХ изнад 4.0 mIU/L.")),
-    rv("TSH-LOW-TREATED", 1, 0.1, "mIU/L", "below", ...V1, T("TSH below threshold on levothyroxine: possible over-treatment", "ТСХ испод границе на левотироксину: могуће прекомерно лечење"), T("TSH below 0.1 mIU/L while on levothyroxine.", "ТСХ испод 0.1 mIU/L током терапије левотироксином.")),
-    rv("TSH-LOW-TREATED", 2, 0.3, "mIU/L", "below", ...V2, T("TSH below threshold on levothyroxine: possible over-treatment", "ТСХ испод границе на левотироксину: могуће прекомерно лечење"), T("TSH below 0.3 mIU/L while on levothyroxine.", "ТСХ испод 0.3 mIU/L током терапије левотироксином.")),
-    rv("FT4-LOW", 1, 12, "pmol/L", "below", ...V1, T("Free T4 low with TSH above range: likely overt hypothyroidism", "Низак слободни Т4 уз ТСХ изнад опсега: вероватан манифестни хипотироидизам"), T("Free T4 below 12 pmol/L with TSH above range.", "Слободни Т4 испод 12 pmol/L уз ТСХ изнад опсега.")),
-    rv("NODULE-SIZE", 1, 10, "mm", "atLeast", ...V1, T("Nodule 10 mm or more with TI-RADS 4 or 5: discuss biopsy", "Чвор од 10 mm или већи са TI-RADS 4 или 5: разговор о биопсији"), T("Nodule of at least 10 mm with TI-RADS 4 or 5.", "Чвор од најмање 10 mm са TI-RADS 4 или 5.")),
-    rv("LABS-OVERDUE", 1, 8, "weeks", "within", ...V1, T("No TSH within 8 weeks after a dose change: overdue follow-up", "Нема ТСХ у року од 8 недеља након промене дозе: касни контрола"), T("No TSH within 8 weeks after a dose change.", "Нема ТСХ у року од 8 недеља након промене дозе.")),
+    rv("TSH-HIGH", 1, 4.5, "mIU/L", "above", "warning", ...V1, T("TSH above threshold: flag for the doctor", "ТСХ изнад границе: ознака за лекара"), T("TSH above 4.5 mIU/L.", "ТСХ изнад 4.5 mIU/L.")),
+    rv("TSH-HIGH", 2, 4.0, "mIU/L", "above", "warning", ...V2, T("TSH above threshold: flag for the doctor", "ТСХ изнад границе: ознака за лекара"), T("TSH above 4.0 mIU/L.", "ТСХ изнад 4.0 mIU/L.")),
+    rv("TSH-LOW-TREATED", 1, 0.1, "mIU/L", "below", "warning", ...V1, T("TSH below threshold on levothyroxine: possible over-treatment", "ТСХ испод границе на левотироксину: могуће прекомерно лечење"), T("TSH below 0.1 mIU/L while on levothyroxine.", "ТСХ испод 0.1 mIU/L током терапије левотироксином.")),
+    rv("TSH-LOW-TREATED", 2, 0.3, "mIU/L", "below", "warning", ...V2, T("TSH below threshold on levothyroxine: possible over-treatment", "ТСХ испод границе на левотироксину: могуће прекомерно лечење"), T("TSH below 0.3 mIU/L while on levothyroxine.", "ТСХ испод 0.3 mIU/L током терапије левотироксином.")),
+    rv("FT4-LOW", 1, 12, "pmol/L", "below", "urgent", ...V1, T("Free T4 low with TSH above range: likely overt hypothyroidism", "Низак слободни Т4 уз ТСХ изнад опсега: вероватан манифестни хипотироидизам"), T("Free T4 below 12 pmol/L with TSH above range.", "Слободни Т4 испод 12 pmol/L уз ТСХ изнад опсега.")),
+    rv("NODULE-SIZE", 1, 10, "mm", "atLeast", "warning", ...V1, T("Nodule 10 mm or more with TI-RADS 4 or 5: discuss biopsy", "Чвор од 10 mm или већи са TI-RADS 4 или 5: разговор о биопсији"), T("Nodule of at least 10 mm with TI-RADS 4 or 5.", "Чвор од најмање 10 mm са TI-RADS 4 или 5.")),
+    rv("LABS-OVERDUE", 1, 8, "weeks", "within", "info", ...V1, T("No TSH within 8 weeks after a dose change: overdue follow-up", "Нема ТСХ у року од 8 недеља након промене дозе: касни контрола"), T("No TSH within 8 weeks after a dose change.", "Нема ТСХ у року од 8 недеља након промене дозе.")),
   ];
 };
 
 // ---- Flags (REQ-RULE-3): each records rule ID, version, value and threshold ---------------------------------------------
 
+/** The flag keeps the severity of the rule version that raised it (REQ-CW-6). */
 const flag = (id: string, patientId: string, ruleId: Flag["ruleId"], version: number, value: number, threshold: number, unit: Flag["unit"], entryId: string, date: string): Flag =>
-  ({ id, patientId, ruleId, version, value, threshold, unit, entryId, date, status: "open" });
+  ({ id, patientId, ruleId, version, value, threshold, unit, severity: rules().find((r) => r.ruleId === ruleId && r.version === version)!.severity, entryId, date, status: "open" });
 // p5's TSH 4.3 on 2026-09-15 was checked by TSH-HIGH v1 (> 4.5) and raised no flag; under v2 it would have.
 // p6's TSH-HIGH v1 flag stays v1 although v2 was published afterwards.
 const flags = (): Flag[] => [
@@ -145,7 +147,7 @@ const summaries = (): Summary[] => [
 const auditEntries = (db: Omit<ClinicDb, "audit">): AuditEntry[] => {
   const out: Omit<AuditEntry, "id">[] = [];
   for (const r of db.rules) {
-    out.push({ at: at(r.publishedOn, "09:00:00"), by: r.publishedBy, kind: "rule-published", ruleId: r.ruleId, ruleVersion: r.version,
+    out.push({ at: at(r.publishedOn, "09:00:00"), by: r.publishedBy, kind: "rule-published", ruleId: r.ruleId, ruleVersion: r.version, severity: r.severity,
       what: T(`Rule ${r.ruleId} v${r.version} published, valid from ${r.validFrom}`, `Правило ${r.ruleId} в${r.version} објављено, важи од ${r.validFrom}`),
       before: r.version > 1 ? `v${r.version - 1}` : "—", after: `v${r.version}: ${r.op} ${r.threshold} ${r.unit}` });
   }
@@ -160,7 +162,7 @@ const auditEntries = (db: Omit<ClinicDb, "audit">): AuditEntry[] => {
   db.scans.forEach((s) => entry(s.patientId, s.date, s.id, "Ultrasound recorded", "Унет ултразвучни налаз"));
   db.treatments.forEach((t) => entry(t.patientId, t.date, t.id, `Treatment recorded: ${t.note.en}`, `Унето лечење: ${t.note.sr}`));
   for (const f of db.flags) {
-    out.push({ at: at(f.date, "09:45:00"), by: "system", kind: "flag-raised", patientId: f.patientId, ruleId: f.ruleId, ruleVersion: f.version,
+    out.push({ at: at(f.date, "09:45:00"), by: "system", kind: "flag-raised", patientId: f.patientId, ruleId: f.ruleId, ruleVersion: f.version, severity: f.severity,
       what: T(`Flag ${f.ruleId} v${f.version} raised`, `Подигнута ознака ${f.ruleId} в${f.version}`), after: `${f.value} ${f.unit} vs ${f.threshold} ${f.unit}` });
   }
   for (const s of db.summaries) {
