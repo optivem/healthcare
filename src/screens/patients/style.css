@@ -1,5 +1,13 @@
 /* Patient list and record. Tokens only. */
 .pl-link { display: inline-flex; align-items: center; min-height: var(--t-tap); font-weight: 600; }
+/* Last TSH in the patient list: a 44px link to the record's lab card; its own full-width line in the phone card. */
+.pl-tsh-link { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: var(--t-tap); }
+.pl-tsh-link > span { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+#labs { scroll-margin-top: 72px; }
+@media (max-width: 480px) {
+  table.stack-table tr:has(> .pl-tsh) { grid-template-areas: "party amount" "status date" "note note" "tsh tsh" "more more" "act act"; }
+  table.stack-table td.pl-tsh { grid-area: tsh; }
+}
 .stage-now { margin: 0 0 8px; font-size: 18px; }
 .stage-now b { font-size: 20px; }
 .next-step { margin: 8px 0 0; overflow-wrap: anywhere; }

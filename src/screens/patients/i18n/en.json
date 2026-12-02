@@ -10,7 +10,11 @@
     "date": "Date",
     "flags": "Open flags",
     "flagsWord": "open flags",
-    "sortNote": "Sorted by open flags, then by next date."
+    "sortNote": "Sorted by open flags, then by next date.",
+    "lastTsh": "Last TSH",
+    "tsh": "TSH",
+    "noTsh": "No TSH yet",
+    "openTrend": "open the lab trend"
   },
   "record": {
     "back": "All patients",

@@ -18,6 +18,8 @@ export const flagsOfPatient = (db: ClinicDb, id: string): Flag[] => db.flags.fil
 export const openFlagCount = (db: ClinicDb, id: string) => db.flags.filter((f) => f.patientId === id && f.status === "open").length;
 
 export const inRange = (tsh: number) => tsh >= REFERENCE_RANGE.tsh.min && tsh <= REFERENCE_RANGE.tsh.max;
+/** Where a TSH value lies against the reference range. */
+export const tshState = (tsh: number): "high" | "low" | "ok" => (tsh > REFERENCE_RANGE.tsh.max ? "high" : tsh < REFERENCE_RANGE.tsh.min ? "low" : "ok");
 
 /** The ids of every record entry of a patient (what an AI summary can use). */
 export const entryIdsOf = (db: ClinicDb, id: string): string[] =>

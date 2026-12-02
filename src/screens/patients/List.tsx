@@ -5,10 +5,10 @@ import { PageHead } from "@/module-template/PageHead";
 import { ResponsibleAiNote } from "@/module-template/ResponsibleAiNote";
 import { StackTable } from "@/module-template/StackTable";
 import { ClinicScreen } from "@/lib/useClinic";
-import { stageName } from "@/domain/constants";
-import { openFlagCount, sortPatients } from "./logic";
+import { REFERENCE_RANGE, stageName } from "@/domain/constants";
+import { labsOf, openFlagCount, sortPatients, tshState } from "./logic";
 
-/** The clinician's patient list: most open flags first, then the earliest next date (REQ-CW-1). */
+/** The clinician's patient list: most open flags first, then the earliest next date (REQ-CW-1); the last TSH opens the lab trend (REQ-CW-4). */
 export function PatientList() {
   const { t, i18n } = useTranslation("patients");
   const common = useTranslation().t;
@@ -29,10 +29,13 @@ export function PatientList() {
                   { label: t("list.stage"), role: "status" },
                   { label: t("list.date"), role: "date" },
                   { label: t("list.next"), role: "note" },
+                  { label: t("list.lastTsh"), role: "note", className: "pl-tsh" },
                   { label: t("list.flags"), role: "act" },
                 ]}
                 rows={sortPatients(db).map((p) => {
                   const n = openFlagCount(db, p.id);
+                  const last = labsOf(db, p.id)[0];
+                  const st = last ? tshState(last.tsh) : "ok";
                   return {
                     key: p.id,
                     attrs: { "data-testid": `patient-row-${p.id}` },
@@ -42,6 +45,13 @@ export function PatientList() {
                       <span key="s" className="tag info" data-testid="patient-stage">{stageName(p.stage)[lang]}</span>,
                       <span key="d" data-testid="patient-next-date">{p.next.date}</span>,
                       <span key="x" data-testid="patient-next">{p.next.text[lang]}</span>,
+                      last
+                        ? <Link key="t" className="pl-tsh-link" to={`/patients/${p.id}#labs`} data-testid={`patient-tsh-link-${p.id}`}>
+                            <span>{t("list.tsh")} <b data-testid="patient-tsh">{last.tsh.toFixed(1)}</b> <small>{REFERENCE_RANGE.tsh.unit}</small></span>
+                            <span className={`tag ${st === "ok" ? "ok" : "warn"}`} data-testid="patient-tsh-status" data-state={st}>{t(`labs.${st}`)}</span>
+                            <span className="sr-only">{t("list.openTrend")}</span>
+                          </Link>
+                        : <span key="t" className="muted" data-testid="patient-tsh-none">{t("list.noTsh")}</span>,
                       <span key="f" className={`tag ${n ? "warn" : "ok"}`}><b data-testid="patient-flags">{n}</b>&nbsp;{t("list.flagsWord")}</span>,
                     ],
                   };

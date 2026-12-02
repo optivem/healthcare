@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft } from "lucide-react";
 import { REFERENCE_RANGE, STAGES, TODAY, stageName } from "@/domain/constants";
@@ -57,6 +57,9 @@ function Record({ db, id, update }: { db: ClinicDb; id: string; update: Update }
   const [form, setForm] = useState<Form>(null);
   const missing = missingFor(db, p);
   const close = () => setForm(null);
+  const { hash } = useLocation();
+  // A link such as /patients/p5#labs (from the patient list) opens the record scrolled to that card (REQ-CW-4).
+  useEffect(() => { if (hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ block: "start" }); }, [hash]);
   return (
     <>
       <PageHead slug="patients" lead={`${p.name[lang]} · ${t("record.age", { age: p.age })}`} actions={<Link className="btn" to="/patients"><ArrowLeft aria-hidden="true" />{t("record.back")}</Link>} />
@@ -261,7 +264,7 @@ function LabsCard({ db, id }: { db: ClinicDb; id: string }) {
   const { tsh, ft4 } = REFERENCE_RANGE;
   const state = (v: number, min: number, max: number) => (v > max ? "high" : v < min ? "low" : "ok");
   return (
-    <section className="card" aria-labelledby="labs-h">
+    <section className="card" id="labs" aria-labelledby="labs-h">
       <h2 className="as-h3" id="labs-h">{t("labs.title")}</h2>
       <p className="muted small" data-testid="reference-range">
         {t("labs.range", { tshMin: tsh.min.toFixed(1), tshMax: tsh.max.toFixed(1), tshUnit: tsh.unit, ft4Min: ft4.min, ft4Max: ft4.max, ft4Unit: ft4.unit })}

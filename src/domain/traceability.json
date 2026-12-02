@@ -122,6 +122,25 @@
       ]
     },
     {
+      "id": "REQ-CW-4",
+      "section": "Clinician workspace",
+      "text": "Each patient-list row shows the last TSH with its range status (high, low, in range) and links to the record scrolled to the lab trend; a patient without labs shows \"No TSH yet\".",
+      "tests": [
+        {
+          "title": "[REQ-CW-4] each row shows the last TSH with its range status",
+          "file": "tests/acceptance/clinician.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-4] the last TSH opens the record scrolled to the lab trend, as a 44px card line at 360px",
+          "file": "tests/acceptance/clinician.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-4] the last TSH is labelled in Serbian",
+          "file": "tests/acceptance/clinician.spec.ts"
+        }
+      ]
+    },
+    {
       "id": "REQ-PV-1",
       "section": "Patient view",
       "text": "A calm view of the patient's own pathway: the six stages, where they are, what comes next and when.",

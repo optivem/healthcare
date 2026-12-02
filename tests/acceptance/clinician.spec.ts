@@ -6,10 +6,13 @@
 //   patient-list            the list (table or cards)
 //   patient-row-<id>        one row per patient, in display order (p1 .. p7), link inside: patient-link-<id> -> /patients/<id>
 //   inside a row: patient-name, patient-age (digits), patient-stage (stage name), patient-next (text) and patient-next-date (ISO),
-//                 patient-flags (number of open flags)
+//                 patient-flags (number of open flags),
+//                 patient-tsh-link-<id> (last TSH, -> /patients/<id>#labs) with patient-tsh (value, one decimal) and
+//                 patient-tsh-status (data-state = high | low | ok), or patient-tsh-none when there is no lab yet
 // Patient record, /patients/:id:
 //   record-timeline / timeline-entry (data-kind = visit | lab | scan | treatment | stage-change | flag | summary), as in pathway.spec.ts
 //   lab-trend               trend chart of TSH and free T4 (svg or canvas), with the reference range drawn
+//   labs                    the lab card (id="labs"), holds lab-trend
 //   reference-range         text with the ranges, e.g. "TSH 0.4–4.0 mIU/L, free T4 12–22 pmol/L"
 //   lab-row                 one per lab result; children lab-date, lab-tsh-value, lab-ft4-value
 //   scan-row                one per scan; children scan-date, scan-findings (nodule size and "TI-RADS 4", or "No nodules"), scan-image
@@ -53,6 +56,46 @@ test('[REQ-CW-1] a row opens the patient record', async ({ page }) => {
   await page.getByTestId('patient-link-p3').click();
   await expect(page).toHaveURL(/\/patients\/p3$/);
   await expect(page.getByTestId('record-timeline')).toBeVisible();
+});
+
+const lastLab = (id: string) => [...seed.labs].filter((l) => l.patientId === id).sort((a, b) => b.date.localeCompare(a.date))[0];
+const tshState = (tsh: number) => (tsh > 4.0 ? 'high' : tsh < 0.4 ? 'low' : 'ok');
+
+test('[REQ-CW-4] each row shows the last TSH with its range status', async ({ page }) => {
+  await asClinician(page, '/patients');
+  await expect(page.getByTestId('patient-list')).toBeVisible();
+  for (const p of seed.patients) {
+    const row = page.getByTestId(`patient-row-${p.id}`);
+    const lab = lastLab(p.id);
+    if (!lab) {
+      await expect(row.getByTestId('patient-tsh-none')).toBeVisible();
+      continue;
+    }
+    await expect(row.getByTestId('patient-tsh')).toHaveText(lab.tsh.toFixed(1));
+    await expect(row.getByTestId('patient-tsh-status')).toHaveAttribute('data-state', tshState(lab.tsh));
+  }
+  await expect(page.getByTestId('patient-row-p2').getByTestId('patient-tsh-status')).toHaveText('High');
+  await expect(page.getByTestId('patient-row-p5').getByTestId('patient-tsh-status')).toHaveText('Low');
+  await expect(page.getByTestId('patient-row-p7').getByTestId('patient-tsh-status')).toHaveText('In range');
+});
+
+test('[REQ-CW-4] the last TSH opens the record scrolled to the lab trend, as a 44px card line at 360px', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await asClinician(page, '/patients');
+  const link = page.getByTestId('patient-tsh-link-p5');
+  const box = await link.boundingBox();
+  expect(box!.height).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  await link.click();
+  await expect(page).toHaveURL(/\/patients\/p5#labs$/);
+  await expect(page.getByTestId('lab-trend')).toBeInViewport();
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+});
+
+test('[REQ-CW-4] the last TSH is labelled in Serbian', async ({ page }) => {
+  await page.goto('/patients?role=clinician&lang=sr&theme=dark');
+  await expect(page.getByTestId('patient-row-p2').getByTestId('patient-tsh-status')).toHaveText('Високо');
+  await expect(page.getByTestId('patient-row-p1').getByTestId('patient-tsh-none')).toHaveText('Још нема ТСХ');
 });
 
 test('[REQ-CW-2] the record has a timeline of visits, labs, scans and stage changes', async ({ page }) => {
