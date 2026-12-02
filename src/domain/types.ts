@@ -18,10 +18,21 @@ export interface Patient {
   /** Current stage and the date it began (REQ-PATH-1). */
   stage: StageId;
   stageSince: DateStr;
-  /** What happens next and when (patient list, patient view). */
-  next: { date: DateStr; text: Text; plain: Text };
+  /** What happens next and when (patient list, patient view); `tasks` are the step and its preparation as a to-do list (REQ-PV-5). */
+  next: { date: DateStr; text: Text; plain: Text; tasks: NextTask[] };
   /** The sample story in one line (docs/requirements.md). */
   story: Text;
+}
+
+/** The patient's answer to one next-step task (REQ-PV-5). */
+export type TaskAnswer = "understood" | "questions";
+/** One to-do of the patient's next step: the step itself or a preparation for it, in plain words. A new next step brings new tasks. */
+export interface NextTask {
+  id: string;
+  kind: "step" | "prep";
+  text: Text;
+  /** The patient's latest answer with who and when; every answer is also in the audit trail. */
+  answer?: { value: TaskAnswer; at: DateTimeStr; by: Actor };
 }
 
 export interface Visit { id: string; patientId: string; date: DateStr; by: Actor; notes: Text }
@@ -89,7 +100,8 @@ export interface Summary {
 
 export type AuditKind =
   | "rule-published" | "flag-raised" | "flag-acknowledged" | "stage-changed" | "record-entry"
-  | "summary-drafted" | "summary-approved" | "summary-edited" | "summary-rejected";
+  | "summary-drafted" | "summary-approved" | "summary-edited" | "summary-rejected"
+  | "task-understood" | "task-questions";
 export interface AuditEntry {
   id: string;
   at: DateTimeStr;

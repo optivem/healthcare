@@ -1,5 +1,5 @@
 // Fixed reference facts of the demo (not stored, not mutable). Screens may import these directly.
-import type { Severity, StageId, Text } from "./types";
+import type { NextTask, Severity, StageId, Text } from "./types";
 
 /** The demo's "today"; sample dates are relative to it. */
 export const TODAY = "2026-12-01";
@@ -36,3 +36,9 @@ export const stageName = (n: number): Text => STAGES.find((s) => s.id === n)?.na
 export const SEVERITIES: readonly Severity[] = ["urgent", "warning", "info"];
 /** The severity of a rule version or flag saved before severities existed. */
 export const DEFAULT_SEVERITY: Severity = "warning";
+
+/** The to-do list of a next step (REQ-PV-5): the step itself in plain words, then any preparation. Ids are unique per patient and date. */
+export const nextTasks = (patientId: string, date: string, plain: Text, prep: readonly Text[] = []): NextTask[] => [
+  { id: `${patientId}-${date}-step`, kind: "step", text: plain },
+  ...prep.map((text, i): NextTask => ({ id: `${patientId}-${date}-prep${i + 1}`, kind: "prep", text })),
+];

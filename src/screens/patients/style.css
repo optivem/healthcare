@@ -99,3 +99,11 @@
 .why-steps li > span { display: block; }
 .why-k { font-size: 13px; color: var(--t-muted); font-weight: 600; }
 .why-steps .tag { margin-left: 4px; }
+/* The patient's answers to the next-step tasks (REQ-PV-5). */
+.pl-next { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.pl-next .tag svg { width: 14px; height: 14px; }
+.task-answers { margin-top: 10px; }
+.task-answers ul { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+.task-answers li { overflow-wrap: anywhere; }
+.task-questions { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 8px; padding: 8px 10px; border-radius: var(--t-radius-btn); background: var(--t-info-bg); color: var(--t-ink); border-left: 4px solid var(--t-accent); overflow-wrap: anywhere; }
+.task-questions svg { flex: none; width: 18px; height: 18px; color: var(--t-info); margin-top: 2px; }

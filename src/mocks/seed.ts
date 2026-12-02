@@ -1,7 +1,7 @@
 // Seed data of the mock API. The clinic database (src/domain/data.ts) is imported here and only here;
 // screens get it from GET /api/clinic. The viewer's changes are stored whole (storage.ts).
 import { seedClinic } from "@/domain/data";
-import { DEFAULT_SEVERITY, SEVERITIES } from "@/domain/constants";
+import { DEFAULT_SEVERITY, SEVERITIES, nextTasks } from "@/domain/constants";
 import type { ClinicDb, Severity } from "@/domain/types";
 
 export const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -32,3 +32,12 @@ export const withSeverities = (db: ClinicDb): ClinicDb => ({
   rules: db.rules.map((r) => ({ ...r, severity: severityOr(r.severity) })),
   flags: db.flags.map((f) => ({ ...f, severity: severityOr(f.severity) })),
 });
+
+/** State saved before next-step tasks existed still loads: the next step becomes the patient's only task, not yet answered (REQ-PV-5). */
+export const withTasks = (db: ClinicDb): ClinicDb => ({
+  ...db,
+  patients: db.patients.map((p) => (Array.isArray(p.next?.tasks) ? p : { ...p, next: { ...p.next, tasks: nextTasks(p.id, p.next.date, p.next.plain) } })),
+});
+
+/** Saved state in today's shape: fills what older saved demo data lacks, without a schema bump. */
+export const withDefaults = (db: ClinicDb): ClinicDb => withTasks(withSeverities(db));

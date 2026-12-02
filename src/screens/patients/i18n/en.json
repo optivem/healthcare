@@ -14,7 +14,8 @@
     "lastTsh": "Last TSH",
     "tsh": "TSH",
     "noTsh": "No TSH yet",
-    "openTrend": "open the lab trend"
+    "openTrend": "open the lab trend",
+    "questions": "Has questions ({{count}})"
   },
   "record": {
     "back": "All patients",
@@ -212,6 +213,15 @@
       "lab": "Lab {{date}}",
       "scan": "Ultrasound {{date}}",
       "tr": "Treatment {{date}}"
+    }
+  },
+  "tasks": {
+    "title": "Patient's to-do for the next step",
+    "questionsTitle": "The patient has questions about:",
+    "answer": {
+      "none": "No answer yet",
+      "understood": "I understand",
+      "questions": "I have questions"
     }
   }
 }

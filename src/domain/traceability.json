@@ -302,6 +302,49 @@
       ]
     },
     {
+      "id": "REQ-PV-5",
+      "section": "Patient view",
+      "text": "The next step and any preparation for it (e.g. a blood test before the visit) are shown as a to-do list in plain words; the patient answers each task \"I understand\" or \"I have questions\" (44px tap targets, no horizontal scroll at 360px). \"I have questions\" shows on the clinician's patient list and record; every answer is logged in the audit trail with who and when. A new next step brings a new list. Saved demo data without tasks loads with the next step as its only task.",
+      "tests": [
+        {
+          "title": "[REQ-PV-5] the next step and its preparation are shown as tasks in plain words",
+          "file": "tests/acceptance/next-steps.spec.ts"
+        },
+        {
+          "title": "[REQ-PV-5] \"I understand\" is kept and logged in the audit trail with who and when",
+          "file": "tests/acceptance/next-steps.spec.ts"
+        },
+        {
+          "title": "[REQ-PV-5] \"I have questions\" shows on the clinician\\'s patient list and record and in the audit trail",
+          "file": "tests/acceptance/next-steps.spec.ts"
+        },
+        {
+          "title": "[REQ-PV-5] changing an answer is logged too, before and after",
+          "file": "tests/acceptance/next-steps.spec.ts"
+        },
+        {
+          "title": "[REQ-PV-5] the clinician\\'s preview shows the tasks but cannot answer for the patient",
+          "file": "tests/acceptance/next-steps.spec.ts"
+        },
+        {
+          "title": "[REQ-PV-5] a new next step brings a new to-do list",
+          "file": "tests/acceptance/next-steps.spec.ts"
+        },
+        {
+          "title": "[REQ-PV-5] at 360px the answers are 44px tap targets with no horizontal scroll (${theme})",
+          "file": "tests/acceptance/next-steps.spec.ts"
+        },
+        {
+          "title": "[REQ-PV-5] the patient never sees a flag or a draft next to the tasks",
+          "file": "tests/acceptance/next-steps.spec.ts"
+        },
+        {
+          "title": "[REQ-PV-5] demo data saved before tasks existed still loads, with the next step as the only task",
+          "file": "tests/acceptance/next-steps.spec.ts"
+        }
+      ]
+    },
+    {
       "id": "REQ-RULE-1",
       "section": "Versioned clinical rules",
       "text": "A rule has an ID, a version, a threshold, a valid-from date and who published it. Versions are never edited; a change publishes a new version.",

@@ -9,7 +9,7 @@ Every requirement has an ID. Every acceptance test names the requirement it prov
 | Role | Invented person | Can |
 |---|---|---|
 | Clinician | Dr. Jelena Marković, endocrinologist | See every patient, record visits, labs, scans and treatment decisions, move a patient to the next stage, review flags, approve or reject the AI summary, publish a new rule version. |
-| Patient | Each of the sample patients | See only their own pathway, what comes next and the approved summary. |
+| Patient | Each of the sample patients | See only their own pathway, what comes next and the approved summary; answer each next-step task with "I understand" or "I have questions". |
 | AI assistant | (not a person) | Drafts a plain-language summary. Holds no approval right and never changes a record. |
 
 The role and the patient are picked in the top bar (`?role=clinician|patient&patient=<id>`), as in the other Optivem demos.
@@ -46,6 +46,7 @@ The role and the patient are picked in the top bar (`?role=clinician|patient&pat
 - **REQ-PV-2** No raw flags and no rule names; next steps in plain language.
 - **REQ-PV-3** Shows the approved plain-language summary only. A draft is never shown to the patient.
 - **REQ-PV-4** A patient sees only their own record.
+- **REQ-PV-5** The next step and any preparation for it (e.g. a blood test before the visit) are shown as a to-do list in plain words; the patient answers each task "I understand" or "I have questions" (44px tap targets, no horizontal scroll at 360px). "I have questions" shows on the clinician's patient list and record; every answer is logged in the audit trail with who and when. A new next step brings a new list. Saved demo data without tasks loads with the next step as its only task.
 
 ## Versioned clinical rules
 

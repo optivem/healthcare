@@ -3,6 +3,7 @@
 import type {
   Actor, AuditEntry, ClinicDb, Flag, Lab, Patient, RuleVersion, Scan, Severity, StageId, Summary, Text, Treatment, Visit,
 } from "./types";
+import { nextTasks } from "./constants";
 
 const T = (en: string, sr: string): Text => ({ en, sr });
 const at = (date: string, time: string) => `${date}T${time}Z`;
@@ -21,33 +22,41 @@ const STAGE_HISTORY: Record<string, [StageId, string][]> = {
   p7: [[1, "2026-02-16"], [2, "2026-02-17"], [3, "2026-02-24"], [4, "2026-02-27"], [5, "2026-03-02"], [6, "2026-08-24"]],
 };
 
-const PEOPLE: { id: string; name: Text; age: number; next: Patient["next"]; story: Text }[] = [
+/** `prep`: what the patient does before the next step; with the step itself it makes the patient's to-do list (REQ-PV-5). */
+const PEOPLE: { id: string; name: Text; age: number; next: Omit<Patient["next"], "tasks">; prep: Text[]; story: Text }[] = [
   { id: "p1", name: T("Ana Petrović", "Ана Петровић"), age: 34,
     next: { date: "2026-12-03", text: T("Blood test: TSH and free T4", "Анализа крви: ТСХ и слободни Т4"), plain: T("A blood test on 3 December. No need to eat beforehand.", "Анализа крви 3. децембра. Није потребно да будете на гладно.") },
+    prep: [T("Bring the lab request you got at today's visit.", "Понесите упут за анализе који сте добили на данашњем прегледу.")],
     story: T("Tiredness and weight gain; first visit today, labs ordered.", "Умор и повећање телесне тежине; први преглед данас, анализе су заказане.") },
   { id: "p2", name: T("Milica Jovanović", "Милица Јовановић"), age: 41,
     next: { date: "2026-12-04", text: T("Thyroid ultrasound", "Ултразвук штитасте жлезде"), plain: T("A short, painless ultrasound of your neck on 4 December.", "Кратак, безболан ултразвук врата 4. децембра.") },
+    prep: [T("Nothing to prepare. A top that leaves your neck free makes it easier.", "Није потребна припрема. Лакше је ако обучете горњи део одеће који оставља врат слободним.")],
     story: T("TSH 7.8, free T4 13.1. Ultrasound booked.", "ТСХ 7.8, слободни Т4 13.1. Ултразвук је заказан.") },
   { id: "p3", name: T("Jovana Ilić", "Јована Илић"), age: 52,
     next: { date: "2026-12-08", text: T("Treatment decision visit", "Преглед за одлуку о лечењу"), plain: T("A visit on 8 December to talk about the scan and what to do next.", "Преглед 8. децембра да разговарамо о налазу и следећем кораку.") },
+    prep: [T("Write down any questions you want to ask at the visit.", "Запишите питања која желите да поставите на прегледу.")],
     story: T("TSH 3.1; scan shows a 14 mm TI-RADS 4 nodule.", "ТСХ 3.1; ултразвук показује чвор од 14 mm, TI-RADS 4.") },
   { id: "p4", name: T("Marko Nikolić", "Марко Николић"), age: 47,
     next: { date: "2026-12-02", text: T("Treatment decision with the clinician", "Одлука о лечењу са лекаром"), plain: T("A visit on 2 December where your doctor explains the results and the plan.", "Преглед 2. децембра на којем ће вам лекар објаснити налазе и план.") },
+    prep: [T("Bring a list of any medicines you take.", "Понесите списак лекова које узимате.")],
     story: T("TSH 12.4, free T4 9.8. AI summary draft waiting for approval.", "ТСХ 12.4, слободни Т4 9.8. Нацрт AI резимеа чека одобрење.") },
   { id: "p5", name: T("Ivana Stojanović", "Ивана Стојановић"), age: 29,
     next: { date: "2026-12-15", text: T("Review dose; follow-up lab", "Преглед дозе; контролна анализа"), plain: T("A check-up on 15 December to see whether your dose still suits you.", "Контрола 15. децембра да видимо да ли вам доза и даље одговара.") },
+    prep: [T("Have the blood test a few days before the check-up. On that morning, take your tablet after the blood is taken.", "Урадите анализу крви неколико дана пре контроле. Тог јутра попијте таблету тек након вађења крви.")],
     story: T("On levothyroxine 50 → 75 µg. Latest TSH 0.2.", "На левотироксину 50 → 75 µg. Последњи ТСХ 0.2.") },
   { id: "p6", name: T("Dragana Pavlović", "Драгана Павловић"), age: 63,
     next: { date: "2026-12-03", text: T("Follow-up lab (TSH overdue)", "Контролна анализа (ТСХ касни)"), plain: T("A blood test on 3 December to check how the new dose is working.", "Анализа крви 3. децембра да проверимо како делује нова доза.") },
+    prep: [T("On the morning of the blood test, take your tablet after the blood is taken.", "Ујутру на дан анализе попијте таблету тек након вађења крви.")],
     story: T("Dose changed 2026-09-20, no TSH since.", "Доза промењена 2026-09-20, од тада нема ТСХ.") },
   { id: "p7", name: T("Stefan Đorđević", "Стефан Ђорђевић"), age: 38,
     next: { date: "2027-09-15", text: T("Annual review", "Годишња контрола"), plain: T("Your yearly check-up in September 2027.", "Ваша годишња контрола у септембру 2027.") },
+    prep: [T("Have a blood test (TSH) about a week before your yearly check-up.", "Урадите анализу крви (ТСХ) отприлике недељу дана пре годишње контроле.")],
     story: T("Two in-range follow-ups on 75 µg; annual review 2027-09.", "Две контроле у опсегу на 75 µg; годишња контрола 2027-09.") },
 ];
 
-const patients = (): Patient[] => PEOPLE.map((p) => {
+const patients = (): Patient[] => PEOPLE.map(({ prep, ...p }) => {
   const last = STAGE_HISTORY[p.id].at(-1)!;
-  return { ...p, stage: last[0], stageSince: last[1] };
+  return { ...p, stage: last[0], stageSince: last[1], next: { ...p.next, tasks: nextTasks(p.id, p.next.date, p.next.plain, prep) } };
 });
 
 // ---- Record entries ----------------------------------------------------------------------------------------------

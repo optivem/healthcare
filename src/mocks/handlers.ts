@@ -1,5 +1,5 @@
 import { http, HttpResponse } from "msw";
-import { clinicSeed, isObj, SLICES, withSeverities } from "./seed";
+import { clinicSeed, isObj, SLICES, withDefaults } from "./seed";
 import { resetDb, slice } from "./storage";
 import type { ClinicDb } from "@/domain/types";
 
@@ -7,12 +7,12 @@ import type { ClinicDb } from "@/domain/types";
 export const handlers = [
   http.get("/api/clinic", () => {
     const saved = slice.get("clinic");
-    return HttpResponse.json({ data: saved ? withSeverities(saved) : clinicSeed() });
+    return HttpResponse.json({ data: saved ? withDefaults(saved) : clinicSeed() });
   }),
   http.put("/api/clinic", async ({ request }) => {
     const body: unknown = await request.json();
     if (!isObj(body) || !SLICES.clinic.valid(body)) return HttpResponse.json({ error: "Not a clinic database" }, { status: 400 });
-    const db = withSeverities(body as unknown as ClinicDb);
+    const db = withDefaults(body as unknown as ClinicDb);
     slice.update("clinic", () => db);
     return HttpResponse.json({ data: db });
   }),

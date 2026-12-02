@@ -12,5 +12,19 @@
   "summary": "Summary from your doctor",
   "summaryDate": "Approved by your doctor on {{date}}",
   "noSummary": "Your summary is not ready yet. Your doctor will add it after looking at your record.",
-  "notFound": "We could not find your record."
+  "notFound": "We could not find your record.",
+  "tasks": {
+    "lead": "Tap an answer for each item, so your care team knows how you feel about it.",
+    "answerLabel": "Your answer",
+    "understand": "I understand",
+    "questions": "I have questions",
+    "kind": {
+      "step": "Next step",
+      "prep": "Before it"
+    },
+    "saved": {
+      "understood": "Thank you. Your care team can see that this is clear.",
+      "questions": "Thank you. Your care team can see you have questions and will go through them with you."
+    }
+  }
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, ChevronRight, OctagonAlert } from "lucide-react";
+import { ArrowLeft, ChevronRight, MessageCircleQuestion, OctagonAlert } from "lucide-react";
 import { REFERENCE_RANGE, STAGES, TODAY, stageName } from "@/domain/constants";
 import type { ClinicDb, Flag, Patient } from "@/domain/types";
 import { langOf } from "@/i18n";
@@ -18,7 +18,7 @@ import { LabTrend, ScanImage } from "./charts";
 import { SummaryPanel } from "./SummaryPanel";
 import { WhySteps, WhyToggle } from "./Why";
 import {
-  acknowledgeFlag, adjustDose, advance, dosesOf, flagsOfPatient, labsOf, missingFor, openFlagCount, patientOf, recordDecision, recordLab,
+  acknowledgeFlag, adjustDose, advance, dosesOf, flagsOfPatient, labsOf, missingFor, openFlagCount, patientOf, questionsOf, recordDecision, recordLab,
   recordScan, recordVisit, scansOf, stageState, timeline, urgentOpenFlags, type DecisionKind,
 } from "./logic";
 
@@ -78,6 +78,7 @@ function Record({ db, id, update }: { db: ClinicDb; id: string; update: Update }
         <p className="stage-now"><b data-testid="record-stage">{stageName(p.stage)[lang]}</b> <span className="muted">{t("record.since")} <span data-testid="record-stage-since">{p.stageSince}</span></span></p>
         <Stepper p={p} />
         <p className="next-step"><b>{t("record.nextStep")}:</b> {p.next.text[lang]} · {p.next.date}</p>
+        <TaskAnswers p={p} />
         {p.stage === 5 && <p className="next-step"><b>{t("record.nextLab")}:</b> <span data-testid="next-lab-date">{p.next.date}</span></p>}
         {p.stage < 6 ? (
           <div className="advance-row">
@@ -142,6 +143,34 @@ function UrgentBanner({ db, id }: { db: ClinicDb; id: string }) {
         <p className="muted small">{t("urgent.note")}</p>
       </div>
     </section>
+  );
+}
+
+/** The patient's answers to the tasks of the next step (REQ-PV-5): "I have questions" stands out; each answer shows who and when. */
+function TaskAnswers({ p }: { p: Patient }) {
+  const { t, i18n } = useTranslation("patients");
+  const lang = langOf(i18n.language);
+  const { who } = useRole();
+  const questions = questionsOf(p);
+  return (
+    <div className="task-answers" data-testid="record-tasks">
+      {questions.length > 0 && (
+        <p className="task-questions" data-testid="record-questions">
+          <MessageCircleQuestion aria-hidden="true" />
+          <span><b>{t("tasks.questionsTitle")}</b> {questions.map((k) => k.text[lang]).join(" · ")}</span>
+        </p>
+      )}
+      <h3 className="as-h3 small-h">{t("tasks.title")}</h3>
+      <ul>
+        {p.next.tasks.map((k) => (
+          <li key={k.id} data-testid="record-task" data-task={k.id} data-answer={k.answer?.value ?? ""}>
+            <span>{k.text[lang]}</span>{" "}
+            <span className={`tag ${k.answer?.value === "understood" ? "ok" : k.answer ? "info" : ""}`} data-testid="record-task-answer">{t(`tasks.answer.${k.answer?.value ?? "none"}`)}</span>
+            {k.answer && <span className="muted small"> {who(k.answer.by)} · <time dateTime={k.answer.at}>{k.answer.at.slice(0, 10)} {k.answer.at.slice(11, 16)}</time></span>}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

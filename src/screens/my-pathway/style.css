@@ -11,3 +11,15 @@
 .pw-stages li[data-state="current"] .pw-ico { color: var(--t-primary); border-color: var(--t-primary); }
 .pw-state { font-size: 12px; font-weight: 600; margin-left: 6px; color: var(--t-muted); }
 .pw-summary { margin: 0 0 8px; font-size: 17px; overflow-wrap: anywhere; }
+/* Next-step tasks (REQ-PV-5): each answer button is a 44px tap target; the buttons wrap at 360px. */
+.pw-tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pw-task { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--t-border); }
+.pw-task:first-child { border-top: 0; padding-top: 0; }
+.pw-task[data-answer="understood"] .pw-ico { color: var(--t-success); border-color: var(--t-success); }
+.pw-task[data-answer="questions"] .pw-ico { color: var(--t-primary); border-color: var(--t-primary); }
+.pw-task-body { flex: 1; min-width: 0; }
+.pw-task-body .pw-state { margin-left: 0; }
+.pw-task-text { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
+.pw-task-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.pw-task-actions .btn { min-height: var(--t-tap); }
+.pw-task-note { margin: 6px 0 0; font-size: 14px; color: var(--t-ink-2); }

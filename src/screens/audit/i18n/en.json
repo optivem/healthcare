@@ -21,6 +21,8 @@
     "summary-drafted": "Summary drafted",
     "summary-approved": "Summary approved",
     "summary-edited": "Summary edited",
-    "summary-rejected": "Summary rejected"
+    "summary-rejected": "Summary rejected",
+    "task-understood": "Patient understands",
+    "task-questions": "Patient has questions"
   }
 }

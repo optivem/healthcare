@@ -1,7 +1,7 @@
 // The pathway and the longitudinal record (REQ-PATH-*): stage-done checks, the next stage with the reason it is blocked,
 // follow-up repeats, and the record newest first. Pure functions over the clinic database; every change only appends.
-import { FOLLOW_UP_WEEKS, REFERENCE_RANGE, TODAY } from "@/domain/constants";
-import type { Actor, AuditEntry, ClinicDb, DateStr, Flag, Lab, Patient, Scan, StageId, Text, Treatment, TreatmentKind, Visit } from "@/domain/types";
+import { FOLLOW_UP_WEEKS, REFERENCE_RANGE, TODAY, nextTasks } from "@/domain/constants";
+import type { Actor, AuditEntry, ClinicDb, DateStr, Flag, Lab, NextTask, Patient, Scan, StageId, TaskAnswer, Text, Treatment, TreatmentKind, Visit } from "@/domain/types";
 import { T, addDays, nextId, withAudit } from "@/lib/clinicOps";
 import { flagsForLab, flagsForOverdue, flagsForScan, raiseFlags } from "@/screens/rules/logic";
 
@@ -66,19 +66,27 @@ const upPatient = (db: ClinicDb, id: string, f: (p: Patient) => Patient): Clinic
 
 const plainDate = (date: DateStr, en: string, sr: string): Patient["next"]["plain"] => T(en.replace("{d}", date), sr.replace("{d}", date));
 
-/** What happens next after entering a stage (plain wording for the patient). */
-function nextFor(stage: StageId): Patient["next"] {
+type NextBase = Omit<Patient["next"], "tasks">;
+/** A next step with its to-do list: the step in plain words, then any preparation (REQ-PV-5). */
+const withTasks = (id: string, n: NextBase, prep: Text[] = []): Patient["next"] => ({ ...n, tasks: nextTasks(id, n.date, n.plain, prep) });
+
+/** What happens next after entering a stage (plain wording for the patient), with what to prepare. */
+function nextFor(id: string, stage: StageId): Patient["next"] {
   switch (stage) {
-    case 2: { const d = addDays(TODAY, 2); return { date: d, text: T("Blood test: TSH and free T4", "Анализа крви: ТСХ и слободни Т4"), plain: plainDate(d, "A blood test on {d}.", "Анализа крви {d}.") }; }
-    case 3: { const d = addDays(TODAY, 3); return { date: d, text: T("Thyroid ultrasound", "Ултразвук штитасте жлезде"), plain: plainDate(d, "A short, painless ultrasound of your neck on {d}.", "Кратак, безболан ултразвук врата {d}.") }; }
-    case 4: { const d = addDays(TODAY, 7); return { date: d, text: T("Treatment decision visit", "Преглед за одлуку о лечењу"), plain: plainDate(d, "A visit on {d} to talk about the results and what to do next.", "Преглед {d} да разговарамо о налазима и следећем кораку.") }; }
-    case 5: return followUpNext();
-    default: { const d = addDays(TODAY, 365); return { date: d, text: T("Annual review", "Годишња контрола"), plain: plainDate(d, "Your yearly check-up on {d}.", "Ваша годишња контрола {d}.") }; }
+    case 2: { const d = addDays(TODAY, 2); return withTasks(id, { date: d, text: T("Blood test: TSH and free T4", "Анализа крви: ТСХ и слободни Т4"), plain: plainDate(d, "A blood test on {d}.", "Анализа крви {d}.") },
+      [T("No need to eat beforehand.", "Није потребно да будете на гладно.")]); }
+    case 3: { const d = addDays(TODAY, 3); return withTasks(id, { date: d, text: T("Thyroid ultrasound", "Ултразвук штитасте жлезде"), plain: plainDate(d, "A short, painless ultrasound of your neck on {d}.", "Кратак, безболан ултразвук врата {d}.") }); }
+    case 4: { const d = addDays(TODAY, 7); return withTasks(id, { date: d, text: T("Treatment decision visit", "Преглед за одлуку о лечењу"), plain: plainDate(d, "A visit on {d} to talk about the results and what to do next.", "Преглед {d} да разговарамо о налазима и следећем кораку.") },
+      [T("Write down any questions you want to ask at the visit.", "Запишите питања која желите да поставите на прегледу.")]); }
+    case 5: return followUpNext(id);
+    default: { const d = addDays(TODAY, 365); return withTasks(id, { date: d, text: T("Annual review", "Годишња контрола"), plain: plainDate(d, "Your yearly check-up on {d}.", "Ваша годишња контрола {d}.") },
+      [T("Have a blood test (TSH) about a week before your yearly check-up.", "Урадите анализу крви (ТСХ) отприлике недељу дана пре годишње контроле.")]); }
   }
 }
-const followUpNext = (): Patient["next"] => {
+const followUpNext = (id: string): Patient["next"] => {
   const d = addDays(TODAY, FOLLOW_UP_WEEKS * 7);
-  return { date: d, text: T("Follow-up lab (TSH)", "Контролна анализа (ТСХ)"), plain: plainDate(d, "A blood test on {d} to see how your dose is working.", "Анализа крви {d} да видимо како делује ваша доза.") };
+  return withTasks(id, { date: d, text: T("Follow-up lab (TSH)", "Контролна анализа (ТСХ)"), plain: plainDate(d, "A blood test on {d} to see how your dose is working.", "Анализа крви {d} да видимо како делује ваша доза.") },
+    [T("On the morning of the blood test, take your tablet after the blood is taken.", "Ујутру на дан анализе попијте таблету тек након вађења крви.")]);
 };
 
 /** Moves the patient to the next stage, only when the current one is done. */
@@ -87,7 +95,7 @@ export function advance(db: ClinicDb, id: string): ClinicDb {
   if (!p || p.stage >= 6 || missingFor(db, p)) return db;
   const stage = (p.stage + 1) as StageId;
   return withAudit(
-    upPatient(db, id, (x) => ({ ...x, stage, stageSince: TODAY, next: nextFor(stage) })),
+    upPatient(db, id, (x) => ({ ...x, stage, stageSince: TODAY, next: nextFor(id, stage) })),
     [{ by: "clinician", kind: "stage-changed", patientId: id, what: T("Stage changed", "Промена фазе"), before: String(p.stage), after: String(stage) }],
   );
 }
@@ -141,7 +149,7 @@ export function adjustDose(db: ClinicDb, id: string, doseUg: number): ClinicDb {
   const p = patientOf(db, id);
   if (!p || p.stage !== 5 || !(doseUg > 0)) return db;
   const next = addTreatment(db, id, "dose", doseUg, T(`Dose changed to ${doseUg} µg.`, `Доза промењена на ${doseUg} µg.`));
-  return finish(upPatient(next, id, (x) => ({ ...x, next: followUpNext() })), id);
+  return finish(upPatient(next, id, (x) => ({ ...x, next: followUpNext(id) })), id);
 }
 
 /** Acknowledge a flag with a note (the flag keeps its rule, version, value and threshold). */
@@ -154,6 +162,28 @@ export function acknowledgeFlag(db: ClinicDb, flagId: string, note: string): Cli
        what: T(`Flag ${f.ruleId} v${f.version} acknowledged`, `Ознака ${f.ruleId} в${f.version} потврђена`), before: "open", after: `acknowledged: ${note.trim()}` }],
   );
 }
+
+// ---- The patient's next-step tasks (REQ-PV-5) -------------------------------------------------------------------------------
+
+/** The patient answers one task of their next step: "I understand" or "I have questions". The answer keeps who and when and goes
+ *  into the audit trail; answering again (the other answer) is logged too. Answering the same way twice changes nothing. */
+export function answerTask(db: ClinicDb, id: string, taskId: string, value: TaskAnswer, by: Actor = "patient"): ClinicDb {
+  const p = patientOf(db, id);
+  const task = p?.next.tasks.find((x) => x.id === taskId);
+  if (!p || !task || task.answer?.value === value) return db;
+  const withEntry = withAudit(db, [{
+    by, kind: value === "understood" ? "task-understood" : "task-questions", patientId: id,
+    what: value === "understood"
+      ? T(`"I understand": ${task.text.en}`, `„Разумем“: ${task.text.sr}`)
+      : T(`"I have questions": ${task.text.en}`, `„Имам питања“: ${task.text.sr}`),
+    before: task.answer?.value ?? "—", after: value,
+  }]);
+  const answer = { value, at: withEntry.audit[0].at, by };
+  return upPatient(withEntry, id, (x) => ({ ...x, next: { ...x.next, tasks: x.next.tasks.map((k) => (k.id === taskId ? { ...k, answer } : k)) } }));
+}
+
+/** The tasks of a patient's next step the patient has questions about (patient list and record). */
+export const questionsOf = (p: Patient): NextTask[] => (p.next.tasks ?? []).filter((k) => k.answer?.value === "questions");
 
 // ---- The longitudinal record, newest first (REQ-PATH-4) -----------------------------------------------------------------------
 
