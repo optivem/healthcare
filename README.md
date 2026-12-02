@@ -42,6 +42,14 @@ Set language, theme and who is using the app with a query string, for example `/
 
 Details: [`docs/components.md`](docs/components.md) and [`docs/demo-constraints.md`](docs/demo-constraints.md).
 
+## Deviations from the demo-app standard
+
+- **Mock API:** one `GET/PUT /api/clinic` for the whole clinic record instead of one `/api/<slug>` per screen. The patient list, record, rules, audit trail and patient view all read and change the same patient record (a stage move writes the patient, a flag and an audit entry at once), so one document keeps them consistent. Screens still read it through `src/lib/api.ts` + `useApi`, wrapped by `ClinicScreen` in `src/lib/useClinic.tsx`, and every decision persists in the mock store.
+- **Module template:** `src/module-template/` keeps the parts this app shares (`PageHead`, `moduleRoutes`, `EmptyState`, `ResponsibleAiNote`, `StackTable`, `KpiTiles`, `confidence`, `SourceBadge`, `StickyAction`). The generic decision flow (`useDecisions`, `DecisionButtons`, `SuggestionQueue`, `QueueTabs`, `AuditLog`, `ValidationIssue`, `HelpPage`, `CsvExportButton`) is not there: there is one AI suggestion type (the summary), so its approve / edit / reject lives in `src/screens/patients/SummaryPanel.tsx`; decisions are written to the clinic audit trail with `withAudit` in `src/lib/clinicOps.ts` and shown on `/audit`; rule publication has its own form on `/rules`. There is no help page or CSV export.
+- **Screen file set** (`index.tsx`, `data.ts`, `logic.ts`, `style.css`, `i18n/`): no screen has a `data.ts`, because all data comes from `/api/clinic` and types and constants from `src/domain/`. `home` has no `logic.ts` or `style.css` (it lists the registry modules of the role); `audit` and `requirements` have no `logic.ts` (`audit` only filters the trail by patient and rule in `index.tsx`, `requirements` shows `src/domain/traceability.json`).
+- **Languages:** English (default) and Serbian Cyrillic.
+- **Screenshots:** portfolio shots (500px wide) in `docs/portfolio/{en,sr}/`, made by `scripts/portfolio-shots.mjs`; the standard does not ask for screenshots.
+
 ## Deploy
 
 Cloudflare Pages: build command `npm run build`, output directory `dist`. `public/_redirects` sends every path to `index.html` for client-side routing, and `public/mockServiceWorker.js` is served as a static file so the mock API works on the live site.
