@@ -83,6 +83,12 @@ Simplified, invented thresholds (reference range in this demo: TSH 0.4–4.0 mIU
 - **REQ-AI-3** Only the approved version reaches the patient view; a new record entry makes the summary out of date and a new draft is needed.
 - **REQ-AI-4** Each sentence of the summary carries the IDs of the record entries behind it and shows them as source chips; tapping a source scrolls to and highlights that lab, scan, dose or visit in the record. The summary is still marked **Draft, not yet approved** with its confidence. Editing keeps the sources of the sentences left unchanged; a changed or new sentence shows that it has no linked entry. Saved demo data without sentences loads as one sentence backed by all the entries the summary used. Source chips are 44px tap targets, no horizontal scroll at 360px; English and Serbian.
 
+## Risk evidence
+
+The shape of the evidence a medical-device certification would ask for, in a light form: [risks.md](risks.md) lists the hazards. This is not a certification.
+
+- **REQ-RISK-1** The requirements page shows the hazards of `docs/risks.md` next to the requirements: each hazard with its ID, severity (as text), description and the requirements that control it, each linking to that requirement with its number of tests; each requirement names the hazards it controls. The page says clearly that this is not a certification, only the shape of the evidence. `npm run trace` and `npm run build` fail when a hazard has no controlling requirement, names an unknown requirement, or names a requirement without a test. English and Serbian; 44px tap targets, no horizontal scroll at 360px.
+
 ## Demo constraints
 
 - Static site: no backend; the mock API runs in the browser and keeps changes in localStorage. A reset button restores the sample data.

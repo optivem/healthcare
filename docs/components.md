@@ -40,7 +40,7 @@ Picked in the shell and set with `?role=clinician|patient&patient=p1..p7`; the c
 
 ## Acceptance tests
 
-`tests/acceptance/*.spec.ts`, one or more per requirement, each title starting with `[REQ-…]`. The `data-testid` contract each spec expects is the comment at the top of the file. `npm run trace` writes [traceability.md](traceability.md) (requirement → tests, and requirements without a test). `npm run test:smoke` is the shell gate; `npm run test:acceptance` runs the requirement tests.
+`tests/acceptance/*.spec.ts`, one or more per requirement, each title starting with `[REQ-…]`. The `data-testid` contract each spec expects is the comment at the top of the file. `npm run trace` writes [traceability.md](traceability.md) (hazard → requirement → tests from [risks.md](risks.md), and requirements without a test); `npm run build` runs the same hazard check (`trace.mjs --check`) and fails on a hazard without a tested controlling requirement. `npm run test:smoke` is the shell gate; `npm run test:acceptance` runs the requirement tests.
 
 ## Styles
 

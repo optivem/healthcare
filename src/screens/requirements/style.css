@@ -7,3 +7,15 @@
 .req-tests li { padding: 2px 0; overflow-wrap: anywhere; }
 .req-gaps { border-left: 4px solid var(--t-accent); }
 .req-gaps ul { margin: 0; padding-left: 20px; }
+.risk-card { border-left: 4px solid var(--t-accent); }
+.risk-disclaimer { margin: 6px 0 4px; font-size: 14px; color: var(--t-ink-2); overflow-wrap: anywhere; }
+.risk-list, .risk-controls { list-style: none; margin: 0; padding: 0; }
+.risk-list > li { padding: 12px 0; border-top: 1px solid var(--t-border); }
+.risk-list p { margin: 6px 0; overflow-wrap: anywhere; }
+.risk-list .risk-controls-label { margin: 4px 0; }
+.risk-controls, .req-hazards { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.req-hazards { margin: 4px 0; }
+.risk-chip { display: inline-flex; align-items: center; gap: 6px; min-height: var(--t-tap); min-width: var(--t-tap); max-width: 100%; padding: 0 10px; border: 1px solid var(--t-border); border-radius: var(--t-radius-chip); background: var(--t-primary-subtle); color: var(--t-primary); text-decoration: none; overflow-wrap: anywhere; }
+.risk-chip:hover { border-color: var(--t-primary); }
+.req-list > li, .risk-list > li { scroll-margin-top: 72px; }
+.req-list > li:target, .risk-list > li:target { outline: 2px solid var(--t-primary); outline-offset: 4px; border-radius: var(--t-radius-chip); }

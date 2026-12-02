@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "check:i18n": "node scripts/check-i18n.mjs",
-    "build": "node scripts/check-i18n.mjs && tsc -b && vite build",
+    "build": "node scripts/check-i18n.mjs && node scripts/trace.mjs --check && tsc -b && vite build",
     "preview": "vite preview --port 4173 --strictPort",
     "test": "playwright test",
     "test:smoke": "playwright test tests/smoke.spec.ts",

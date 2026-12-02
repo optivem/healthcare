@@ -11,5 +11,18 @@
   "noTest": "No test yet",
   "tests": "{{count}} tests",
   "gapsTitle": "Requirements without a test",
-  "allCovered": "Every requirement has at least one test."
+  "allCovered": "Every requirement has at least one test.",
+  "risks": {
+    "title": "Hazards ({{count}})",
+    "notCert": "This is not a certification.",
+    "shape": "It is only the shape of the evidence a medical-device certification would ask for: each hazard, its severity, the requirements that control it and their tests. Generated from docs/risks.md.",
+    "controlledBy": "Controlled by",
+    "controls": "Controls",
+    "severity": "Severity: {{level}}",
+    "level": {
+      "high": "high",
+      "medium": "medium",
+      "low": "low"
+    }
+  }
 }

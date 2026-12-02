@@ -9,6 +9,9 @@
           "title": "[REQ-PATH-1] every patient is in exactly one stage and the record shows when it began",
           "file": "tests/acceptance/pathway.spec.ts"
         }
+      ],
+      "hazards": [
+        "HAZ-10"
       ]
     },
     {
@@ -32,6 +35,9 @@
           "title": "[REQ-PATH-2] follow-up cannot move to stable before two in-range follow-ups in a row; stable is the last stage",
           "file": "tests/acceptance/pathway.spec.ts"
         }
+      ],
+      "hazards": [
+        "HAZ-10"
       ]
     },
     {
@@ -43,6 +49,9 @@
           "title": "[REQ-PATH-3] a dose change keeps the patient in follow-up and schedules the next lab 6 weeks later",
           "file": "tests/acceptance/pathway.spec.ts"
         }
+      ],
+      "hazards": [
+        "HAZ-11"
       ]
     },
     {
@@ -62,6 +71,9 @@
           "title": "[REQ-PATH-4] a stage change survives a reload (the record is kept)",
           "file": "tests/acceptance/pathway.spec.ts"
         }
+      ],
+      "hazards": [
+        "HAZ-12"
       ]
     },
     {
@@ -81,6 +93,10 @@
           "title": "[REQ-CW-1] a row opens the patient record",
           "file": "tests/acceptance/clinician.spec.ts"
         }
+      ],
+      "hazards": [
+        "HAZ-5",
+        "HAZ-11"
       ]
     },
     {
@@ -104,7 +120,8 @@
           "title": "[REQ-CW-2] treatment history shows the dose over time",
           "file": "tests/acceptance/clinician.spec.ts"
         }
-      ]
+      ],
+      "hazards": []
     },
     {
       "id": "REQ-CW-3",
@@ -119,6 +136,9 @@
           "title": "[REQ-CW-3] the clinician acknowledges a flag with a note",
           "file": "tests/acceptance/clinician.spec.ts"
         }
+      ],
+      "hazards": [
+        "HAZ-5"
       ]
     },
     {
@@ -138,7 +158,8 @@
           "title": "[REQ-CW-4] the last TSH is labelled in Serbian",
           "file": "tests/acceptance/clinician.spec.ts"
         }
-      ]
+      ],
+      "hazards": []
     },
     {
       "id": "REQ-CW-5",
@@ -165,7 +186,8 @@
           "title": "[REQ-CW-5] the heading and panel are in Serbian",
           "file": "tests/acceptance/clinician.spec.ts"
         }
-      ]
+      ],
+      "hazards": []
     },
     {
       "id": "REQ-CW-6",
@@ -208,6 +230,9 @@
           "title": "[REQ-CW-6] the patient never sees flags or their severity",
           "file": "tests/acceptance/severity.spec.ts"
         }
+      ],
+      "hazards": [
+        "HAZ-5"
       ]
     },
     {
@@ -243,6 +268,9 @@
           "title": "[REQ-CW-7] the patient view shows no \"Why?\" and no rules",
           "file": "tests/acceptance/why.spec.ts"
         }
+      ],
+      "hazards": [
+        "HAZ-6"
       ]
     },
     {
@@ -258,6 +286,10 @@
           "title": "[REQ-LAB-1] an uploaded file: a future date is impossible, a wrong header is refused, a file without valid rows cannot be saved",
           "file": "tests/acceptance/lab-import.spec.ts"
         }
+      ],
+      "hazards": [
+        "HAZ-1",
+        "HAZ-2"
       ]
     },
     {
@@ -269,6 +301,11 @@
           "title": "[REQ-LAB-2] only the valid rows are saved, by \"lab import\" with the file name, and the rules valid on each date raise flags",
           "file": "tests/acceptance/lab-import.spec.ts"
         }
+      ],
+      "hazards": [
+        "HAZ-1",
+        "HAZ-2",
+        "HAZ-3"
       ]
     },
     {
@@ -280,6 +317,9 @@
           "title": "[REQ-LAB-3] the import is in the audit trail with who, when, the file, the rows saved and rejected; each saved result is logged too",
           "file": "tests/acceptance/lab-import.spec.ts"
         }
+      ],
+      "hazards": [
+        "HAZ-12"
       ]
     },
     {
@@ -291,7 +331,8 @@
           "title": "[REQ-LAB-4] at 360px the preview is one card per row, no horizontal scroll, 44px buttons, in Serbian; a patient cannot import",
           "file": "tests/acceptance/lab-import.spec.ts"
         }
-      ]
+      ],
+      "hazards": []
     },
     {
       "id": "REQ-PV-1",
@@ -306,7 +347,8 @@
           "title": "[REQ-PV-1] every patient sees their own current stage",
           "file": "tests/acceptance/patient-view.spec.ts"
         }
-      ]
+      ],
+      "hazards": []
     },
     {
       "id": "REQ-PV-2",
@@ -317,6 +359,9 @@
           "title": "[REQ-PV-2] no raw flags and no rule names in the patient view",
           "file": "tests/acceptance/patient-view.spec.ts"
         }
+      ],
+      "hazards": [
+        "HAZ-13"
       ]
     },
     {
@@ -332,6 +377,9 @@
           "title": "[REQ-PV-3] once the clinician approves the draft, the patient sees it",
           "file": "tests/acceptance/patient-view.spec.ts"
         }
+      ],
+      "hazards": [
+        "HAZ-7"
       ]
     },
     {
@@ -347,6 +395,9 @@
           "title": "[REQ-PV-4] switching the patient switches the whole view",
           "file": "tests/acceptance/patient-view.spec.ts"
         }
+      ],
+      "hazards": [
+        "HAZ-9"
       ]
     },
     {
@@ -390,6 +441,9 @@
           "title": "[REQ-PV-5] demo data saved before tasks existed still loads, with the next step as the only task",
           "file": "tests/acceptance/next-steps.spec.ts"
         }
+      ],
+      "hazards": [
+        "HAZ-13"
       ]
     },
     {
@@ -417,6 +471,9 @@
           "title": "[REQ-PV-6] at 360px the list fits with no horizontal scroll and 44px targets, in Serbian (${theme})",
           "file": "tests/acceptance/record-access.spec.ts"
         }
+      ],
+      "hazards": [
+        "HAZ-9"
       ]
     },
     {
@@ -432,6 +489,9 @@
           "title": "[REQ-RULE-1] versions are never edited: a change publishes a new version",
           "file": "tests/acceptance/rules.spec.ts"
         }
+      ],
+      "hazards": [
+        "HAZ-4"
       ]
     },
     {
@@ -451,6 +511,9 @@
           "title": "[REQ-RULE-2] p6's TSH 6.2 flag from July stays on v1",
           "file": "tests/acceptance/rules.spec.ts"
         }
+      ],
+      "hazards": [
+        "HAZ-3"
       ]
     },
     {
@@ -462,6 +525,10 @@
           "title": "[REQ-RULE-3] a flag records the rule ID and version that raised it, the value and the threshold",
           "file": "tests/acceptance/rules.spec.ts"
         }
+      ],
+      "hazards": [
+        "HAZ-3",
+        "HAZ-6"
       ]
     },
     {
@@ -477,6 +544,9 @@
           "title": "[REQ-RULE-4] the audit trail shows old flags with their old version after a new publication",
           "file": "tests/acceptance/rules.spec.ts"
         }
+      ],
+      "hazards": [
+        "HAZ-4"
       ]
     },
     {
@@ -492,6 +562,9 @@
           "title": "[REQ-AUD-1] the audit trail filters by patient and by rule",
           "file": "tests/acceptance/rules.spec.ts"
         }
+      ],
+      "hazards": [
+        "HAZ-12"
       ]
     },
     {
@@ -503,6 +576,9 @@
           "title": "[REQ-AI-1] the AI drafts a summary marked draft, with the entries it used and a confidence",
           "file": "tests/acceptance/ai-summary.spec.ts"
         }
+      ],
+      "hazards": [
+        "HAZ-7"
       ]
     },
     {
@@ -526,6 +602,9 @@
           "title": "[REQ-AI-2] the AI holds no approval right: a patient has no approve, edit or reject controls",
           "file": "tests/acceptance/ai-summary.spec.ts"
         }
+      ],
+      "hazards": [
+        "HAZ-8"
       ]
     },
     {
@@ -541,6 +620,9 @@
           "title": "[REQ-AI-3] a new record entry makes the approved summary out of date and a new draft is needed",
           "file": "tests/acceptance/ai-summary.spec.ts"
         }
+      ],
+      "hazards": [
+        "HAZ-7"
       ]
     },
     {
@@ -572,6 +654,165 @@
           "title": "[REQ-AI-4] saved demo data without sentences loads as one sentence backed by every entry used",
           "file": "tests/acceptance/ai-summary.spec.ts"
         }
+      ],
+      "hazards": [
+        "HAZ-8"
+      ]
+    },
+    {
+      "id": "REQ-RISK-1",
+      "section": "Risk evidence",
+      "text": "The requirements page shows the hazards of `docs/risks.md` next to the requirements: each hazard with its ID, severity (as text), description and the requirements that control it, each linking to that requirement with its number of tests; each requirement names the hazards it controls. The page says clearly that this is not a certification, only the shape of the evidence. `npm run trace` and `npm run build` fail when a hazard has no controlling requirement, names an unknown requirement, or names a requirement without a test. English and Serbian; 44px tap targets, no horizontal scroll at 360px.",
+      "tests": [
+        {
+          "title": "[REQ-RISK-1] the requirements page lists every hazard with its severity and the tested requirements that control it",
+          "file": "tests/acceptance/risks.spec.ts"
+        },
+        {
+          "title": "[REQ-RISK-1] a controlling requirement link jumps to that requirement and its tests",
+          "file": "tests/acceptance/risks.spec.ts"
+        },
+        {
+          "title": "[REQ-RISK-1] in Serbian at 360px the hazards fit with no horizontal scroll and 44px links (${theme})",
+          "file": "tests/acceptance/risks.spec.ts"
+        }
+      ],
+      "hazards": []
+    }
+  ],
+  "hazards": [
+    {
+      "id": "HAZ-1",
+      "severity": "high",
+      "text": "An imported lab result is filed under the wrong patient, so treatment is decided on someone else's value.",
+      "sr": "Увезени лабораторијски налаз се упише у картон погрешног пацијента, па се о лечењу одлучује према туђој вредности.",
+      "controls": [
+        "REQ-LAB-1",
+        "REQ-LAB-2"
+      ]
+    },
+    {
+      "id": "HAZ-2",
+      "severity": "high",
+      "text": "An imported value in another unit (free T4 in ng/dL) is read as the record's unit, or an impossible value is saved, so a flag is raised or missed wrongly.",
+      "sr": "Увезена вредност у другој јединици (слободни T4 у ng/dL) прочита се као јединица картона, или се сачува немогућа вредност, па се упозорење погрешно подигне или изостане.",
+      "controls": [
+        "REQ-LAB-1",
+        "REQ-LAB-2"
+      ]
+    },
+    {
+      "id": "HAZ-3",
+      "severity": "high",
+      "text": "A result is checked by the wrong rule version, so a flag is raised or missed by a threshold that did not apply on that date.",
+      "sr": "Налаз се провери погрешном верзијом правила, па се упозорење подигне или изостане по прагу који тог дана није важио.",
+      "controls": [
+        "REQ-RULE-2",
+        "REQ-RULE-3",
+        "REQ-LAB-2"
+      ]
+    },
+    {
+      "id": "HAZ-4",
+      "severity": "medium",
+      "text": "Publishing a new rule version silently rewrites past flags, so the record no longer shows what the clinician saw when deciding.",
+      "sr": "Објава нове верзије правила тихо промени стара упозорења, па картон више не показује оно што је лекар видео када је одлучивао.",
+      "controls": [
+        "REQ-RULE-1",
+        "REQ-RULE-4"
+      ]
+    },
+    {
+      "id": "HAZ-5",
+      "severity": "high",
+      "text": "An urgent flag is lost among other patients and flags, so likely overt hypothyroidism is not seen in time.",
+      "sr": "Хитно упозорење се изгуби међу другим пацијентима и упозорењима, па се вероватна изражена хипотиреоза не примети на време.",
+      "controls": [
+        "REQ-CW-6",
+        "REQ-CW-1",
+        "REQ-CW-3"
+      ]
+    },
+    {
+      "id": "HAZ-6",
+      "severity": "medium",
+      "text": "The clinician cannot see why a flag was raised and acts on it blindly, or misses that a newer rule version would decide differently.",
+      "sr": "Лекар не види зашто је упозорење подигнуто и поступа на слепо, или не примети да би новија верзија правила одлучила другачије.",
+      "controls": [
+        "REQ-CW-7",
+        "REQ-RULE-3"
+      ]
+    },
+    {
+      "id": "HAZ-7",
+      "severity": "high",
+      "text": "An AI draft that no clinician has approved is shown to the patient.",
+      "sr": "Нацрт вештачке интелигенције који ниједан лекар није одобрио приказује се пацијенту.",
+      "controls": [
+        "REQ-PV-3",
+        "REQ-AI-1",
+        "REQ-AI-3"
+      ]
+    },
+    {
+      "id": "HAZ-8",
+      "severity": "medium",
+      "text": "The AI summary states something the record does not support, and the clinician approves it without seeing where each sentence came from.",
+      "sr": "Сажетак вештачке интелигенције тврди нешто што картон не потврђује, а лекар га одобри не видевши одакле долази свака реченица.",
+      "controls": [
+        "REQ-AI-4",
+        "REQ-AI-2"
+      ]
+    },
+    {
+      "id": "HAZ-9",
+      "severity": "high",
+      "text": "A patient sees another patient's record or audit entries.",
+      "sr": "Пацијент види туђи картон или туђе записе у дневнику промена.",
+      "controls": [
+        "REQ-PV-4",
+        "REQ-PV-6"
+      ]
+    },
+    {
+      "id": "HAZ-10",
+      "severity": "medium",
+      "text": "A patient is moved to the next stage before the current one is done, e.g. a treatment decision without lab results.",
+      "sr": "Пацијент пређе у следећу фазу пре него што је тренутна завршена, нпр. одлука о лечењу без лабораторијских налаза.",
+      "controls": [
+        "REQ-PATH-1",
+        "REQ-PATH-2"
+      ]
+    },
+    {
+      "id": "HAZ-11",
+      "severity": "medium",
+      "text": "A follow-up after a dose change is not scheduled or not noticed when overdue, so the new dose is never checked.",
+      "sr": "Контрола после промене дозе се не закаже или се не примети да касни, па нова доза никад не буде проверена.",
+      "controls": [
+        "REQ-PATH-3",
+        "REQ-CW-1"
+      ]
+    },
+    {
+      "id": "HAZ-12",
+      "severity": "medium",
+      "text": "A decision cannot be reconstructed afterwards: who did what and when is missing, or an entry was overwritten.",
+      "sr": "Одлука се касније не може реконструисати: недостаје ко је шта урадио и када, или је запис преписан.",
+      "controls": [
+        "REQ-PATH-4",
+        "REQ-AUD-1",
+        "REQ-LAB-3"
+      ]
+    },
+    {
+      "id": "HAZ-13",
+      "severity": "low",
+      "text": "A patient is alarmed or confused by raw flags and rule names, or does not understand what to do next.",
+      "sr": "Пацијента уплаше или збуне сирова упозорења и називи правила, или не разуме шта треба да уради даље.",
+      "controls": [
+        "REQ-PV-2",
+        "REQ-PV-5"
       ]
     }
   ]
