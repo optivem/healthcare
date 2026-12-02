@@ -25,7 +25,19 @@
     "advance": "Next stage",
     "stableNote": "Stable: an annual review from here on.",
     "nextStep": "Next step",
-    "nextLab": "Next lab"
+    "nextLab": "Next lab",
+    "crumb": "Breadcrumb"
+  },
+  "panel": {
+    "title": "At a glance",
+    "stage": "Stage",
+    "flags": "Open flags",
+    "dose": "Current dose",
+    "noDose": "No dose yet",
+    "tsh": "Last TSH",
+    "ft4": "Last free T4",
+    "noLabs": "No labs yet",
+    "next": "Next date"
   },
   "missing": {
     "visit": "Missing: a recorded visit with symptoms and history.",

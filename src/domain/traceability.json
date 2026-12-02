@@ -141,6 +141,33 @@
       ]
     },
     {
+      "id": "REQ-CW-5",
+      "section": "Clinician workspace",
+      "text": "The record's heading is the patient's name and age, with \"Patients\" in the breadcrumb. A summary panel shows the stage, open flags, current dose, last TSH and free T4 with their range status, and the next date: a compact block at the top on phones, a side panel that stays in view while scrolling from 900px.",
+      "tests": [
+        {
+          "title": "[REQ-CW-5] the record heading is the patient's name and age, with 'Patients' in the breadcrumb",
+          "file": "tests/acceptance/clinician.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-5] the summary panel shows stage, open flags, dose, last TSH and free T4 with their status, and the next date",
+          "file": "tests/acceptance/clinician.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-5] at 1280px the panel sits beside the record and stays in view while scrolling",
+          "file": "tests/acceptance/clinician.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-5] at 360px the panel is a compact block at the top, without horizontal scroll (${theme})",
+          "file": "tests/acceptance/clinician.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-5] the heading and panel are in Serbian",
+          "file": "tests/acceptance/clinician.spec.ts"
+        }
+      ]
+    },
+    {
       "id": "REQ-PV-1",
       "section": "Patient view",
       "text": "A calm view of the patient's own pathway: the six stages, where they are, what comes next and when.",

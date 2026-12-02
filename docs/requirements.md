@@ -36,6 +36,7 @@ The role and the patient are picked in the top bar (`?role=clinician|patient&pat
 - **REQ-CW-2** Patient record: timeline of visits, labs (TSH and free T4 with a trend chart and the reference range), ultrasound scans (image and findings), treatment history (dose over time).
 - **REQ-CW-3** Open flags on the record, each with the rule, its version, the value that triggered it and the date; the clinician acknowledges a flag with a note.
 - **REQ-CW-4** Each patient-list row shows the last TSH with its range status (high, low, in range) and links to the record scrolled to the lab trend; a patient without labs shows "No TSH yet".
+- **REQ-CW-5** The record's heading is the patient's name and age, with "Patients" in the breadcrumb. A summary panel shows the stage, open flags, current dose, last TSH and free T4 with their range status, and the next date: a compact block at the top on phones, a side panel that stays in view while scrolling from 900px.
 
 ## Patient view
 

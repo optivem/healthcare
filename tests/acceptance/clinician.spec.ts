@@ -1,4 +1,4 @@
-// Acceptance tests of the clinician workspace: REQ-CW-1 .. REQ-CW-3.
+// Acceptance tests of the clinician workspace: REQ-CW-1 .. REQ-CW-5.
 // They are written against the UI that is still to be built and fail until the screens exist.
 //
 // TEST ID CONTRACT
@@ -17,11 +17,17 @@
 //   lab-row                 one per lab result; children lab-date, lab-tsh-value, lab-ft4-value
 //   scan-row                one per scan; children scan-date, scan-findings (nodule size and "TI-RADS 4", or "No nodules"), scan-image
 //   dose-row                one per dose entry; children dose-value, dose-date
+//   record-name, record-age the page heading (h1): the patient's name and "<age> years"
+//   record-breadcrumb       link "Patients" -> /patients above the heading
+//   record-panel            the record at a glance (compact block at the top below 900px, sticky side panel from 900px):
+//                           panel-stage (stage name), panel-flags (number of open flags), panel-dose ("75 µg") or panel-dose-none,
+//                           panel-tsh / panel-ft4 (last value, one decimal) with panel-tsh-status / panel-ft4-status
+//                           (data-state = high | low | ok), or panel-tsh-none / panel-ft4-none, panel-next-date (ISO)
 //   flag-item               one per flag; data-rule, data-version, data-status = open | acknowledged; children:
 //                           flag-rule (rule ID), flag-version ("v2"), flag-value ("12.4"), flag-threshold ("4.0"), flag-date (ISO),
 //                           flag-status, flag-note (input), flag-ack (button, disabled while the note is empty)
 import { expect, test } from '@playwright/test';
-import { asClinician, flagsOf, openRecord, seed } from './helpers';
+import { asClinician, flagsOf, openRecord, seed, stageName } from './helpers';
 
 const openFlags = (id: string) => seed.flags.filter((f) => f.patientId === id && f.status === 'open').length;
 
@@ -155,4 +161,78 @@ test('[REQ-CW-3] the clinician acknowledges a flag with a note', async ({ page }
   await expect(flag.getByTestId('flag-status')).toContainText(/acknowledged/i);
   await asClinician(page, '/patients');
   await expect(page.getByTestId('patient-row-p2').getByTestId('patient-flags')).toHaveText('0');
+});
+
+const latestDose = (id: string) => seed.treatments.filter((t) => t.patientId === id && t.doseUg !== undefined).sort((a, b) => b.date.localeCompare(a.date))[0];
+
+test("[REQ-CW-5] the record heading is the patient's name and age, with 'Patients' in the breadcrumb", async ({ page }) => {
+  await openRecord(page, 'p5');
+  const p = seed.patients.find((x) => x.id === 'p5')!;
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('h1').getByTestId('record-name')).toHaveText(p.name.en);
+  await expect(page.locator('h1').getByTestId('record-age')).toHaveText(`${p.age} years`);
+  await expect(page.getByTestId('record-breadcrumb')).toHaveText('Patients');
+  await page.getByTestId('record-breadcrumb').click();
+  await expect(page).toHaveURL(/\/patients$/);
+});
+
+test('[REQ-CW-5] the summary panel shows stage, open flags, dose, last TSH and free T4 with their status, and the next date', async ({ page }) => {
+  for (const p of seed.patients) {
+    await openRecord(page, p.id);
+    const panel = page.getByTestId('record-panel');
+    await expect(panel.getByTestId('panel-stage')).toHaveText(stageName(p.stage));
+    await expect(panel.getByTestId('panel-flags')).toHaveText(String(openFlags(p.id)));
+    await expect(panel.getByTestId('panel-next-date')).toHaveText(p.next.date);
+    const dose = latestDose(p.id);
+    if (dose) await expect(panel.getByTestId('panel-dose')).toContainText(`${dose.doseUg} µg`);
+    else await expect(panel.getByTestId('panel-dose-none')).toBeVisible();
+    const lab = lastLab(p.id);
+    if (!lab) { await expect(panel.getByTestId('panel-tsh-none')).toBeVisible(); continue; }
+    await expect(panel.getByTestId('panel-tsh')).toHaveText(lab.tsh.toFixed(1));
+    await expect(panel.getByTestId('panel-tsh-status')).toHaveAttribute('data-state', tshState(lab.tsh));
+    await expect(panel.getByTestId('panel-ft4')).toHaveText(lab.ft4.toFixed(1));
+    await expect(panel.getByTestId('panel-ft4-status')).toHaveAttribute('data-state', lab.ft4 > 22 ? 'high' : lab.ft4 < 12 ? 'low' : 'ok');
+  }
+  await openRecord(page, 'p4');
+  await expect(page.getByTestId('panel-tsh-status')).toHaveText('High');
+  await expect(page.getByTestId('panel-ft4-status')).toHaveText('Low');
+});
+
+test('[REQ-CW-5] at 1280px the panel sits beside the record and stays in view while scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openRecord(page, 'p5');
+  const panel = page.getByTestId('record-panel');
+  await expect(panel).toBeVisible();
+  const p = (await panel.boundingBox())!;
+  const stage = (await page.getByTestId('record-stage').boundingBox())!;
+  expect(p.x).toBeGreaterThan(stage.x + stage.width); // to the right of the main column
+  await page.getByTestId('record-timeline').scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await expect(panel).toBeInViewport();
+});
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`[REQ-CW-5] at 360px the panel is a compact block at the top, without horizontal scroll (${theme})`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto(`/patients/p4?role=clinician&lang=en&theme=${theme}`);
+    const panel = page.getByTestId('record-panel');
+    await expect(panel).toBeInViewport();
+    const p = (await panel.boundingBox())!;
+    const stage = (await page.getByTestId('record-stage').boundingBox())!;
+    expect(p.y).toBeLessThan(stage.y); // above the stage card
+    expect(p.height).toBeLessThan(400);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    const crumb = (await page.getByTestId('record-breadcrumb').boundingBox())!;
+    expect(crumb.height).toBeGreaterThanOrEqual(44);
+  });
+}
+
+test('[REQ-CW-5] the heading and panel are in Serbian', async ({ page }) => {
+  await page.goto('/patients/p4?role=clinician&lang=sr&theme=dark');
+  await expect(page.locator('h1').getByTestId('record-name')).toHaveText('Марко Николић');
+  await expect(page.getByTestId('record-age')).toHaveText('47 година');
+  await expect(page.getByTestId('record-breadcrumb')).toHaveText('Пацијенти');
+  await expect(page.getByTestId('record-panel')).toContainText('Укратко');
+  await expect(page.getByTestId('panel-tsh-status')).toHaveText('Високо');
 });

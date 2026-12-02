@@ -6,10 +6,13 @@ import { usePageTitle } from "@/lib/usePageTitle";
 /**
  * The page header of a screen: its area as an eyebrow, the module title as the page's one <h1>, a lead and optional actions. Below 900px the lead shows one line with a More/Less toggle.
  * The title comes from `common:modules.<slug>`, the same words as the sidebar; it also sets the browser tab title.
+ * A detail page (one record) passes its own `heading` (with `tabTitle` for the browser tab) and a `crumb` back to the list in place of the eyebrow.
  */
-export function PageHead({ slug, lead, actions }: { slug: string; lead?: ReactNode; actions?: ReactNode }) {
+export function PageHead({ slug, lead, actions, heading, tabTitle, crumb }: {
+  slug: string; lead?: ReactNode; actions?: ReactNode; heading?: ReactNode; tabTitle?: string; crumb?: ReactNode;
+}) {
   const { t } = useTranslation();
-  const title = t(`modules.${slug}`);
+  const title = tabTitle ?? t(`modules.${slug}`);
   const area = MODULES.find((m) => m.slug === slug)?.area;
   const [open, setOpen] = useState(false);
   // The toggle only appears when the one-line lead is actually cut off.
@@ -28,8 +31,8 @@ export function PageHead({ slug, lead, actions }: { slug: string; lead?: ReactNo
   return (
     <header className="page-head">
       <div className="page-head-text">
-        {area && (() => { const Icon = AREA_ICONS[area]; return <div className="eyebrow"><Icon className="eyebrow-icon" aria-hidden="true" />{t(`areas.${area}`)}</div>; })()}
-        <h1>{title}</h1>
+        {crumb ?? (area && (() => { const Icon = AREA_ICONS[area]; return <div className="eyebrow"><Icon className="eyebrow-icon" aria-hidden="true" />{t(`areas.${area}`)}</div>; })())}
+        <h1>{heading ?? title}</h1>
         {lead && (
           <div className={`lead-wrap${open ? " open" : ""}`}>
             <p className="lead" ref={leadRef}>{lead}</p>

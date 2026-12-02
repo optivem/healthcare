@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ChevronRight } from "lucide-react";
 import { REFERENCE_RANGE, STAGES, TODAY, stageName } from "@/domain/constants";
 import type { ClinicDb, Flag, Patient } from "@/domain/types";
 import { langOf } from "@/i18n";
@@ -16,7 +16,7 @@ import { formatThreshold } from "@/screens/rules/logic";
 import { LabTrend, ScanImage } from "./charts";
 import { SummaryPanel } from "./SummaryPanel";
 import {
-  acknowledgeFlag, adjustDose, advance, dosesOf, flagsOfPatient, labsOf, missingFor, patientOf, recordDecision, recordLab,
+  acknowledgeFlag, adjustDose, advance, dosesOf, flagsOfPatient, labsOf, missingFor, openFlagCount, patientOf, recordDecision, recordLab,
   recordScan, recordVisit, scansOf, stageState, timeline, type DecisionKind,
 } from "./logic";
 
@@ -62,9 +62,14 @@ function Record({ db, id, update }: { db: ClinicDb; id: string; update: Update }
   useEffect(() => { if (hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ block: "start" }); }, [hash]);
   return (
     <>
-      <PageHead slug="patients" lead={`${p.name[lang]} · ${t("record.age", { age: p.age })}`} actions={<Link className="btn" to="/patients"><ArrowLeft aria-hidden="true" />{t("record.back")}</Link>} />
+      <PageHead slug="patients" tabTitle={p.name[lang]} crumb={<Crumb name={p.name[lang]} />}
+        heading={<><span data-testid="record-name">{p.name[lang]}</span> <span className="record-age" data-testid="record-age">{t("record.age", { age: p.age })}</span></>}
+        actions={<Link className="btn" to="/patients"><ArrowLeft aria-hidden="true" />{t("record.back")}</Link>} />
       <ResponsibleAiNote small>{t("guard")}</ResponsibleAiNote>
 
+      <div className="record-layout">
+      <RecordPanel db={db} p={p} />
+      <div className="record-main">
       <section className="card" aria-labelledby="stage-h">
         <h2 className="as-h3" id="stage-h">{t("record.stage")}</h2>
         <p className="stage-now"><b data-testid="record-stage">{stageName(p.stage)[lang]}</b> <span className="muted">{t("record.since")} <span data-testid="record-stage-since">{p.stageSince}</span></span></p>
@@ -105,7 +110,57 @@ function Record({ db, id, update }: { db: ClinicDb; id: string; update: Update }
       <ScansCard db={db} id={id} />
       <DosesCard db={db} id={id} />
       <TimelineCard db={db} id={id} />
+      </div>
+      </div>
     </>
+  );
+}
+
+/** "Patients › <name>": the way back to the list above the record's heading. */
+function Crumb({ name }: { name: string }) {
+  const { t } = useTranslation("patients");
+  return (
+    <nav className="eyebrow crumb" aria-label={t("record.crumb")}>
+      <Link to="/patients" data-testid="record-breadcrumb">{t("modules.patients", { ns: "common" })}</Link>
+      <ChevronRight className="eyebrow-icon" aria-hidden="true" />
+      <span aria-current="page">{name}</span>
+    </nav>
+  );
+}
+
+/** The record at a glance: stage, open flags, current dose, last TSH and free T4 with their range status, next date (REQ-CW-5).
+ *  A compact block at the top on phones; a sticky side panel from 900px. */
+function RecordPanel({ db, p }: { db: ClinicDb; p: Patient }) {
+  const { t, i18n } = useTranslation("patients");
+  const lang = langOf(i18n.language);
+  const last = labsOf(db, p.id)[0];
+  const dose = dosesOf(db, p.id)[0];
+  const flags = openFlagCount(db, p.id);
+  const { tsh, ft4 } = REFERENCE_RANGE;
+  const state = (v: number, min: number, max: number) => (v > max ? "high" : v < min ? "low" : "ok");
+  const value = (name: "tsh" | "ft4", v: number, r: { min: number; max: number; unit: string }) => {
+    const st = state(v, r.min, r.max);
+    return (
+      <dd>
+        <b data-testid={`panel-${name}`}>{v.toFixed(1)}</b> <small>{r.unit}</small>{" "}
+        <span className={`tag ${st === "ok" ? "ok" : "warn"}`} data-testid={`panel-${name}-status`} data-state={st}>{t(`labs.${st}`)}</span>
+      </dd>
+    );
+  };
+  return (
+    <aside className="record-panel card" aria-labelledby="panel-h" data-testid="record-panel">
+      <h2 className="as-h3" id="panel-h">{t("panel.title")}</h2>
+      <dl className="panel-facts">
+        <div><dt>{t("panel.stage")}</dt><dd data-testid="panel-stage">{stageName(p.stage)[lang]}</dd></div>
+        <div><dt>{t("panel.flags")}</dt><dd><span className={`tag ${flags ? "warn" : "ok"}`} data-testid="panel-flags">{flags}</span></dd></div>
+        <div><dt>{t("panel.dose")}</dt>{dose
+          ? <dd data-testid="panel-dose">{dose.doseUg} µg <small>{t("treatment.perDay")}</small></dd>
+          : <dd className="muted" data-testid="panel-dose-none">{t("panel.noDose")}</dd>}</div>
+        <div><dt>{t("panel.tsh")}</dt>{last ? value("tsh", last.tsh, tsh) : <dd className="muted" data-testid="panel-tsh-none">{t("panel.noLabs")}</dd>}</div>
+        <div><dt>{t("panel.ft4")}</dt>{last ? value("ft4", last.ft4, ft4) : <dd className="muted" data-testid="panel-ft4-none">{t("panel.noLabs")}</dd>}</div>
+        <div className="panel-next"><dt>{t("panel.next")}</dt><dd><span data-testid="panel-next-date" className="mono">{p.next.date}</span> <span className="muted">{p.next.text[lang]}</span></dd></div>
+      </dl>
+    </aside>
   );
 }
 
