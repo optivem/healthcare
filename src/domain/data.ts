@@ -138,18 +138,35 @@ const flags = (): Flag[] => [
 
 // ---- AI summaries (REQ-AI-*) ---------------------------------------------------------------------------------------------
 
-const summaries = (): Summary[] => [
-  { id: "s-p4-1", patientId: "p4", status: "draft", confidence: 82, draftedOn: "2026-11-30",
-    usedEntries: ["p4-visit-1", "p4-lab-1", "p4-scan-1"],
-    text: T(
-      "Your blood test shows that your thyroid is working more slowly than it should, which can explain the tiredness and weight gain. The ultrasound found no nodules. Your doctor will explain the options at your visit on 2 December and decide the next step with you.",
-      "Ваша анализа крви показује да штитаста жлезда ради спорије него што би требало, што може објаснити умор и повећање тежине. Ултразвук није открио чворове. Лекар ће вам на прегледу 2. децембра објаснити могућности и заједно са вама одлучити о следећем кораку.") },
-  { id: "s-p7-1", patientId: "p7", status: "approved", confidence: 93, draftedOn: "2026-08-25", decidedOn: "2026-08-26", decidedBy: C,
-    usedEntries: ["p7-visit-1", "p7-lab-1", "p7-scan-1", "p7-tr-1", "p7-lab-2", "p7-tr-2", "p7-lab-3", "p7-lab-4"],
-    text: T(
-      "Your thyroid hormone levels have been in the healthy range at your last two check-ups on a daily dose of 75 µg. Your treatment is steady. The next step is a yearly check-up in September 2027.",
-      "Нивои хормона штитасте жлезде су на последње две контроле били у здравом опсегу уз дневну дозу од 75 µg. Лечење је стабилно. Следећи корак је годишња контрола у септембру 2027.") },
-];
+/** A summary sentence and the record entries behind it (REQ-AI-4). */
+const sen = (sources: string[], en: string, sr: string) => ({ text: T(en, sr), sources });
+/** The summary's whole text is its sentences joined. */
+const sentencesText = (s: { text: Text }[]): Text => T(s.map((x) => x.text.en).join(" "), s.map((x) => x.text.sr).join(" "));
+
+const summaries = (): Summary[] => {
+  const p4 = [
+    sen(["p4-lab-1", "p4-visit-1"],
+      "Your blood test shows that your thyroid is working more slowly than it should, which can explain the tiredness and weight gain.",
+      "Ваша анализа крви показује да штитаста жлезда ради спорије него што би требало, што може објаснити умор и повећање тежине."),
+    sen(["p4-scan-1"], "The ultrasound found no nodules.", "Ултразвук није открио чворове."),
+    sen(["p4-visit-1", "p4-lab-1"],
+      "Your doctor will explain the options at your visit on 2 December and decide the next step with you.",
+      "Лекар ће вам на прегледу 2. децембра објаснити могућности и заједно са вама одлучити о следећем кораку."),
+  ];
+  const p7 = [
+    sen(["p7-lab-3", "p7-lab-4", "p7-tr-2"],
+      "Your thyroid hormone levels have been in the healthy range at your last two check-ups on a daily dose of 75 µg.",
+      "Нивои хормона штитасте жлезде су на последње две контроле били у здравом опсегу уз дневну дозу од 75 µg."),
+    sen(["p7-tr-1", "p7-tr-2"], "Your treatment is steady.", "Лечење је стабилно."),
+    sen(["p7-lab-4"], "The next step is a yearly check-up in September 2027.", "Следећи корак је годишња контрола у септембру 2027."),
+  ];
+  return [
+    { id: "s-p4-1", patientId: "p4", status: "draft", confidence: 82, draftedOn: "2026-11-30",
+      usedEntries: ["p4-visit-1", "p4-lab-1", "p4-scan-1"], sentences: p4, text: sentencesText(p4) },
+    { id: "s-p7-1", patientId: "p7", status: "approved", confidence: 93, draftedOn: "2026-08-25", decidedOn: "2026-08-26", decidedBy: C,
+      usedEntries: ["p7-visit-1", "p7-lab-1", "p7-scan-1", "p7-tr-1", "p7-lab-2", "p7-tr-2", "p7-lab-3", "p7-lab-4"], sentences: p7, text: sentencesText(p7) },
+  ];
+};
 
 // ---- Audit trail (REQ-AUD-1), newest first ------------------------------------------------------------------------------
 

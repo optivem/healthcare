@@ -196,7 +196,11 @@
       "outdated": "Out of date"
     },
     "outdated": "The record has new entries since this summary was made. A new draft is needed.",
-    "used": "Record entries used",
+    "used": "Each sentence shows the record entries it used. Tap one to see it in the record.",
+    "sourcesOf": "Record entries behind sentence {{n}}",
+    "show": "Show {{entry}} in the record",
+    "noSource": "Changed by the clinician: no linked entry",
+    "editKeeps": "Sentences you leave unchanged keep their record entries.",
     "confidence": "Confidence",
     "approve": "Approve",
     "edit": "Edit, then approve",

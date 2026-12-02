@@ -54,11 +54,21 @@
 .timeline p { margin: 4px 0 0; overflow-wrap: anywhere; }
 .tl-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 
-.summary-text { margin: 8px 0; overflow-wrap: anywhere; }
+.summary-hint { margin: 8px 0 4px; }
+.summary-sentences { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 10px; }
+.summary-sentences > li { display: grid; gap: 6px; min-width: 0; }
+.summary-sentence-text { overflow-wrap: anywhere; }
+.summary-no-source { font-style: italic; }
 .summary-meta { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 8px 0 12px; }
 .summary-meta > div { min-width: 0; flex: 1 1 220px; }
 .summary-sources { font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
-.summary-sources li { padding: 2px 8px; border: 1px solid var(--t-border); border-radius: var(--t-radius-chip); }
+.summary-source { display: inline-flex; align-items: center; gap: 6px; min-height: var(--t-tap); max-width: 100%; padding: 4px 12px; font: inherit; font-size: 14px; cursor: pointer;
+  color: var(--t-primary); background: var(--t-surface); border: 1px solid var(--t-border); border-radius: var(--t-radius-chip); overflow-wrap: anywhere; text-align: left; }
+.summary-source:hover { background: var(--t-primary-subtle); border-color: var(--t-primary); }
+.summary-source:focus-visible { outline: 2px solid var(--t-primary); outline-offset: 2px; }
+.summary-source svg { width: 16px; height: 16px; flex: none; }
+/* The record entry a summary source points at (REQ-AI-4). */
+[data-highlighted="true"] { outline: 3px solid var(--t-accent); outline-offset: 2px; background: var(--t-primary-subtle); border-radius: var(--t-radius-chip); scroll-margin: 80px; }
 .small-h { font-size: 14px; margin: 0 0 6px; color: var(--t-muted); }
 .summary-conf { display: grid; gap: 6px; align-content: start; max-width: 260px; }
 

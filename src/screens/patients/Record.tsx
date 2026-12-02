@@ -399,7 +399,7 @@ function LabsCard({ db, id }: { db: ClinicDb; id: string }) {
           <LabTrend labs={labs} />
           <ul className="lab-list">
             {labs.map((l) => (
-              <li key={l.id} data-testid="lab-row">
+              <li key={l.id} id={`entry-${l.id}`} data-testid="lab-row" data-entry={l.id}>
                 <span className="mono" data-testid="lab-row-date">{l.date}</span>
                 <span>{t("labs.tsh")} <b data-testid="lab-tsh-value">{l.tsh.toFixed(1)}</b> <small>{tsh.unit}</small> <span className={`tag ${state(l.tsh, tsh.min, tsh.max) === "ok" ? "ok" : "warn"}`}>{t(`labs.${state(l.tsh, tsh.min, tsh.max)}`)}</span></span>
                 <span>{t("labs.ft4")} <b data-testid="lab-ft4-value">{l.ft4.toFixed(1)}</b> <small>{ft4.unit}</small> <span className={`tag ${state(l.ft4, ft4.min, ft4.max) === "ok" ? "ok" : "warn"}`}>{t(`labs.${state(l.ft4, ft4.min, ft4.max)}`)}</span></span>
@@ -428,7 +428,7 @@ function ScansCard({ db, id }: { db: ClinicDb; id: string }) {
         <>
           <ul className="scan-list">
             {scans.map((s) => (
-              <li key={s.id} data-testid="scan-row">
+              <li key={s.id} id={`entry-${s.id}`} data-testid="scan-row" data-entry={s.id}>
                 <ScanImage scan={s} />
                 <div>
                   <p className="mono" data-testid="scan-date">{s.date}</p>
@@ -453,13 +453,16 @@ function DosesCard({ db, id }: { db: ClinicDb; id: string }) {
       {doses.length === 0 ? <p className="muted">{t("treatment.none")}</p> : (
         <ul className="dose-list">
           {doses.map((d) => (
-            <li key={d.id} data-testid="dose-row"><b data-testid="dose-value">{d.doseUg} µg</b> <small>{t("treatment.perDay")}</small> <span className="mono" data-testid="dose-date">{d.date}</span></li>
+            <li key={d.id} id={`entry-${d.id}`} data-testid="dose-row" data-entry={d.id}><b data-testid="dose-value">{d.doseUg} µg</b> <small>{t("treatment.perDay")}</small> <span className="mono" data-testid="dose-date">{d.date}</span></li>
           ))}
         </ul>
       )}
     </section>
   );
 }
+
+/** Timeline items that are record entries: a summary source can point at them (REQ-AI-4). */
+const ENTRY_KINDS: string[] = ["visit", "lab", "scan", "treatment"];
 
 function TimelineCard({ db, id }: { db: ClinicDb; id: string }) {
   const { t, i18n } = useTranslation("patients");
@@ -477,7 +480,7 @@ function TimelineCard({ db, id }: { db: ClinicDb; id: string }) {
       <h2 className="as-h3" id="tl-h">{t("timeline.title")}</h2>
       <ol className="timeline" data-testid="record-timeline">
         {items.map((it) => (
-          <li key={it.kind + it.key} data-testid="timeline-entry" data-kind={it.kind} data-at={it.at}>
+          <li key={it.kind + it.key} id={ENTRY_KINDS.includes(it.kind) ? `tl-${it.key}` : undefined} data-testid="timeline-entry" data-kind={it.kind} data-at={it.at}>
             <div className="tl-head">
               <span className="tag info">{t(`timeline.kind.${it.kind}`)}</span>
               <span className="mono" data-testid="entry-at">{it.at.length > 10 ? `${it.at.slice(0, 10)} ${it.at.slice(11, 16)}` : it.at}</span>

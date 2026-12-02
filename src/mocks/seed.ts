@@ -39,5 +39,11 @@ export const withTasks = (db: ClinicDb): ClinicDb => ({
   patients: db.patients.map((p) => (Array.isArray(p.next?.tasks) ? p : { ...p, next: { ...p.next, tasks: nextTasks(p.id, p.next.date, p.next.plain) } })),
 });
 
+/** State saved before summaries had sentences still loads: the whole text is one sentence backed by every entry the summary used (REQ-AI-4). */
+export const withSentences = (db: ClinicDb): ClinicDb => ({
+  ...db,
+  summaries: db.summaries.map((s) => (Array.isArray(s.sentences) ? s : { ...s, sentences: [{ text: s.text, sources: [...(s.usedEntries ?? [])] }] })),
+});
+
 /** Saved state in today's shape: fills what older saved demo data lacks, without a schema bump. */
-export const withDefaults = (db: ClinicDb): ClinicDb => withTasks(withSeverities(db));
+export const withDefaults = (db: ClinicDb): ClinicDb => withSentences(withTasks(withSeverities(db)));

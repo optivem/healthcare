@@ -83,12 +83,17 @@ export interface Flag {
 }
 
 export type SummaryStatus = "draft" | "approved" | "rejected";
+/** One sentence of a summary with the ids of the record entries behind it (REQ-AI-4). A sentence the clinician changed has no sources. */
+export interface SummarySentence { text: Text; sources: string[] }
 /** The AI's plain-language summary of a record (REQ-AI-*). `usedEntries` are record entry ids. A patient only ever sees `approved`. */
 export interface Summary {
   id: string;
   patientId: string;
   status: SummaryStatus;
+  /** The whole text: the sentences joined. */
   text: Text;
+  /** The text sentence by sentence, each with its sources (REQ-AI-4). */
+  sentences: SummarySentence[];
   usedEntries: string[];
   confidence: number;     // percent
   draftedOn: DateStr;

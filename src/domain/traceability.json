@@ -494,6 +494,37 @@
           "file": "tests/acceptance/ai-summary.spec.ts"
         }
       ]
+    },
+    {
+      "id": "REQ-AI-4",
+      "section": "AI record summary",
+      "text": "Each sentence of the summary carries the IDs of the record entries behind it and shows them as source chips; tapping a source scrolls to and highlights that lab, scan, dose or visit in the record. The summary is still marked **Draft, not yet approved** with its confidence. Editing keeps the sources of the sentences left unchanged; a changed or new sentence shows that it has no linked entry. Saved demo data without sentences loads as one sentence backed by all the entries the summary used. Source chips are 44px tap targets, no horizontal scroll at 360px; English and Serbian.",
+      "tests": [
+        {
+          "title": "[REQ-AI-4] each sentence of the draft carries the record entries behind it; still a draft with a confidence",
+          "file": "tests/acceptance/ai-summary.spec.ts"
+        },
+        {
+          "title": "[REQ-AI-4] tapping a source jumps to and highlights that lab, scan or visit in the record",
+          "file": "tests/acceptance/ai-summary.spec.ts"
+        },
+        {
+          "title": "[REQ-AI-4] a dose source highlights the dose, and a new draft links every sentence",
+          "file": "tests/acceptance/ai-summary.spec.ts"
+        },
+        {
+          "title": "[REQ-AI-4] an edited summary keeps the sources of the sentences left unchanged",
+          "file": "tests/acceptance/ai-summary.spec.ts"
+        },
+        {
+          "title": "[REQ-AI-4] source chips are 44px tap targets in Serbian at 360px with no horizontal scroll (${theme})",
+          "file": "tests/acceptance/ai-summary.spec.ts"
+        },
+        {
+          "title": "[REQ-AI-4] saved demo data without sentences loads as one sentence backed by every entry used",
+          "file": "tests/acceptance/ai-summary.spec.ts"
+        }
+      ]
     }
   ]
 }

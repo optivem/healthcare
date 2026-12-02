@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link2 } from "lucide-react";
 import type { ClinicDb } from "@/domain/types";
 import { langOf } from "@/i18n";
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,19 @@ import { approveSummary, currentSummary, editAndApprove, rejectSummary, requestD
 
 const entryDate = (db: ClinicDb, id: string): string =>
   [...db.visits, ...db.labs, ...db.scans, ...db.treatments].find((e) => e.id === id)?.date ?? "";
+
+/** Scroll to the record entry behind a summary sentence and highlight it until another source is tapped (REQ-AI-4).
+ *  Labs, scans and doses have their own rows (`entry-<id>`); visits and other treatments are found in the timeline (`tl-<id>`). */
+function showEntry(id: string) {
+  const el = document.getElementById(`entry-${id}`) ?? document.getElementById(`tl-${id}`);
+  if (!el) return;
+  document.querySelectorAll("[data-highlighted]").forEach((e) => e.removeAttribute("data-highlighted"));
+  el.setAttribute("data-highlighted", "true");
+  el.setAttribute("tabindex", "-1");
+  const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  el.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
+  el.focus({ preventScroll: true });
+}
 
 /** The AI summary of one record: a draft the clinician approves, edits then approves, or rejects with a reason (REQ-AI-1..3). */
 export function SummaryPanel({ db, patientId, update }: { db: ClinicDb; patientId: string; update: (f: (db: ClinicDb) => ClinicDb) => void }) {
@@ -33,16 +47,28 @@ export function SummaryPanel({ db, patientId, update }: { db: ClinicDb; patientI
       <ResponsibleAiNote small>{t("summary.note")}</ResponsibleAiNote>
       {s && status !== "rejected" && (
         <>
-          <p className="summary-text" data-testid="summary-text">{s.text[lang]}</p>
+          <p className="muted small summary-hint">{t("summary.used")}</p>
+          <ol className="summary-sentences" data-testid="summary-text">
+            {(s.sentences ?? []).map((x, i) => (
+              <li key={i} data-testid="summary-sentence" data-sources={x.sources.join(" ")}>
+                <span className="summary-sentence-text">{x.text[lang]}</span>
+                {x.sources.length ? (
+                  <span className="summary-sources" role="group" aria-label={t("summary.sourcesOf", { n: i + 1 })}>
+                    {x.sources.map((id) => {
+                      const label = t(`summary.entry.${kindOf(id)}`, { date: entryDate(db, id) });
+                      return (
+                        <button key={id} type="button" className="summary-source" data-testid="summary-source" data-entry={id}
+                          aria-label={t("summary.show", { entry: label })} onClick={() => showEntry(id)}>
+                          <Link2 aria-hidden="true" />{label}
+                        </button>
+                      );
+                    })}
+                  </span>
+                ) : <span className="muted small summary-no-source" data-testid="summary-sentence-edited">{t("summary.noSource")}</span>}
+              </li>
+            ))}
+          </ol>
           <div className="summary-meta">
-            <div>
-              <h3 className="as-h3 small-h">{t("summary.used")}</h3>
-              <ul className="summary-sources">
-                {s.usedEntries.map((id) => (
-                  <li key={id} data-testid="summary-source" data-entry={id}>{t(`summary.entry.${kindOf(id)}`, { date: entryDate(db, id) })}</li>
-                ))}
-              </ul>
-            </div>
             <div className="summary-conf" data-testid="summary-confidence">
               <ConfidenceChip value={s.confidence} />
               <ConfidenceMeter value={s.confidence} label={t("summary.confidence")} />
@@ -62,6 +88,7 @@ export function SummaryPanel({ db, patientId, update }: { db: ClinicDb; patientI
       {isDraft && mode === "edit" && (
         <form className="form" onSubmit={(e) => { e.preventDefault(); update((d) => editAndApprove(d, s.id, text)); done(); }}>
           <label className="field"><span>{t("summary.editLabel")}</span><textarea data-testid="summary-edit-text" value={text} onChange={(e) => setText(e.target.value)} /></label>
+          <p className="muted small">{t("summary.editKeeps")}</p>
           <div className="btn-row">
             <Button variant="primary" type="submit" data-testid="summary-edit-save" disabled={!text.trim()}>{t("summary.editSave")}</Button>
             <Button type="button" variant="no" onClick={done}>{t("form.cancel")}</Button>

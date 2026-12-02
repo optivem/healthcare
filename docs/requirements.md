@@ -72,6 +72,7 @@ Simplified, invented thresholds (reference range in this demo: TSH 0.4–4.0 mIU
 - **REQ-AI-1** The AI drafts a plain-language summary of the record for the patient, marked **Draft, not yet approved**, with the record entries it used and a confidence.
 - **REQ-AI-2** The clinician approves, edits then approves, or rejects with a reason; each decision is logged.
 - **REQ-AI-3** Only the approved version reaches the patient view; a new record entry makes the summary out of date and a new draft is needed.
+- **REQ-AI-4** Each sentence of the summary carries the IDs of the record entries behind it and shows them as source chips; tapping a source scrolls to and highlights that lab, scan, dose or visit in the record. The summary is still marked **Draft, not yet approved** with its confidence. Editing keeps the sources of the sentences left unchanged; a changed or new sentence shows that it has no linked entry. Saved demo data without sentences loads as one sentence backed by all the entries the summary used. Source chips are 44px tap targets, no horizontal scroll at 360px; English and Serbian.
 
 ## Demo constraints
 
