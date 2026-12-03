@@ -91,7 +91,10 @@
 @media (min-width: 900px) {
   .record-layout { grid-template-columns: minmax(0, 1fr) clamp(220px, 28%, 300px); gap: 0 20px; align-items: start; }
   .record-panel { grid-column: 2; grid-row: 1; position: sticky; top: 72px; max-height: calc(100vh - 88px); overflow-y: auto; }
-  .record-main { grid-column: 1; grid-row: 1; }
+  .record-main { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; }
+  /* The lab card with the trend comes first on desktop so it is above the fold at 1280px; the side panel keeps stage and next date in view.
+     Phones keep the DOM order: stage, flags, summary, actions, then labs. */
+  .record-main > #labs { order: -1; }
   .panel-facts { grid-template-columns: minmax(0, 1fr); }
   .panel-facts > div { padding-top: 8px; border-top: 1px solid var(--t-border); }
   .panel-facts > div:first-child { padding-top: 0; border-top: 0; }

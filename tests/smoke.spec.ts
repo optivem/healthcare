@@ -170,3 +170,18 @@ test('dates never wrap mid-date at 360px: each date is one unbroken line', async
     await expectNoHorizontalScroll(page);
   }
 });
+
+test('the lab card with the trend is above the fold at 1280px; phones keep the stage card first', async ({ page }) => {
+  for (const id of ['p2', 'p4']) {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`/patients/${id}?role=clinician`);
+    await expect(page.getByTestId('lab-trend')).toBeInViewport();
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await expectNoHorizontalScroll(page);
+  }
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/patients/p2?role=clinician');
+  const top = (sel: string) => page.locator(sel).evaluate((el) => el.getBoundingClientRect().top);
+  expect(await top('#stage-h')).toBeLessThan(await top('#labs'));
+  await expectNoHorizontalScroll(page);
+});
