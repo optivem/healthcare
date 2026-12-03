@@ -1,8 +1,8 @@
 {
   "leadMore": "More",
   "leadLess": "Less",
-  "company": "Ultrasound & Lab Follow-up",
-  "companyShort": "Follow-up",
+  "company": "Healthcare",
+  "companyShort": "Healthcare",
   "tagline": "Ultrasound and lab follow-up at Diagnostic Centre; example pathway: thyroid follow-up",
   "footer": "Demo app. All data is invented and thresholds are simplified. Not medical advice. The AI suggests, a person decides.",
   "severity": {

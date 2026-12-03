@@ -1,6 +1,6 @@
 # Requirements
 
-"Ultrasound & Lab Follow-up" ("Праћење ултразвука и лабораторије") is a demo of following patients through ultrasound and lab results at an invented clinic, "Дијагностички центар" (Diagnostic Centre). Its one example pathway is thyroid follow-up (stages, TSH / free T4, TI-RADS rules). All patients, clinicians, lab values, scan findings and dates are invented; scan images are credited free-licence example images. Rule thresholds are simplified and the screens say so: this is not medical advice.
+"Healthcare" ("Здравство") is a demo of following patients through ultrasound and lab results at an invented clinic, "Дијагностички центар" (Diagnostic Centre). Its one example pathway is thyroid follow-up (stages, TSH / free T4, TI-RADS rules). All patients, clinicians, lab values, scan findings and dates are invented; scan images are credited free-licence example images. Rule thresholds are simplified and the screens say so: this is not medical advice.
 
 Every requirement has an ID. Every acceptance test names the requirement it proves (`[REQ-…]` in the test title), and `docs/traceability.md` lists requirement → tests.
 
