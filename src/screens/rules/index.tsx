@@ -13,6 +13,7 @@ import { moduleRoutes } from "@/module-template/moduleRoutes";
 import { ClinicScreen } from "@/lib/useClinic";
 import { useRole } from "@/lib/useRole";
 import { RULE_IDS, formatThreshold, publishError, publishRule, versionsOf } from "./logic";
+import { withDates } from "@/module-template/DateText";
 import "./style.css";
 
 /** The versioned clinical rules: every version with its threshold, valid-from date and publisher; a clinician publishes a new version, never edits one. */
@@ -76,7 +77,7 @@ function RuleCard({ db, ruleId, update }: { db: ClinicDb; ruleId: RuleId; update
             </label>
           </div>
           {err === "threshold" && <p className="form-error">{t("publish.errorThreshold")}</p>}
-          {err === "date" && <p className="form-error">{t("publish.errorDate", { date: versions.map((v) => v.validFrom).sort().at(-1) })}</p>}
+          {err === "date" && <p className="form-error">{withDates(t("publish.errorDate", { date: versions.map((v) => v.validFrom).sort().at(-1) }))}</p>}
           <div className="btn-row">
             <Button variant="primary" type="submit" data-testid="publish-save" disabled={!!err}>{t("publish.save")}</Button>
             <Button type="button" variant="no" onClick={() => setOpen(false)}>{common("cancel")}</Button>
@@ -100,7 +101,7 @@ function RuleCard({ db, ruleId, update }: { db: ClinicDb; ruleId: RuleId; update
             <span key="v" className="tag info" data-testid="rule-version">v{v.version}</span>,
             <span key="t" data-testid="rule-threshold">{show(v)}</span>,
             <SeverityBadge key="s" severity={v.severity} testId="rule-severity" />,
-            <span key="d" data-testid="rule-valid-from">{v.validFrom}</span>,
+            <span key="d" className="date" data-testid="rule-valid-from">{v.validFrom}</span>,
             <span key="b" data-testid="rule-published-by">{who(v.publishedBy)}</span>,
           ],
         }))}

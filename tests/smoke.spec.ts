@@ -151,3 +151,22 @@ test('home tiles follow the role and carry decorative icons', async ({ page }) =
   await expect(page.locator('[data-module]')).toHaveCount(2);
   expect(errors).toEqual([]);
 });
+
+test('dates never wrap mid-date at 360px: each date is one unbroken line', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  for (const lang of langs) {
+    await page.goto(`/patients/p2?lang=${lang}&role=clinician`);
+    await page.getByTestId('flag-why').first().click();
+    await page.getByTestId('lab-why').first().click();
+    const input = page.getByTestId('why-input').first();
+    await expect(input.locator('.date')).toHaveText('2026-11-27');
+    const dates = page.locator('.date, time');
+    expect(await dates.count()).toBeGreaterThan(5);
+    const broken = await dates.evaluateAll((els) => els
+      .filter((el) => getComputedStyle(el).whiteSpace !== 'nowrap' || el.getClientRects().length !== 1
+        || el.getBoundingClientRect().height > parseFloat(getComputedStyle(el).lineHeight || '0') * 1.5)
+      .map((el) => el.textContent));
+    expect(broken, 'dates split over lines').toEqual([]);
+    await expectNoHorizontalScroll(page);
+  }
+});

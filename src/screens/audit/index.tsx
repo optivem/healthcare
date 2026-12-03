@@ -10,6 +10,7 @@ import { moduleRoutes } from "@/module-template/moduleRoutes";
 import { ClinicScreen } from "@/lib/useClinic";
 import { useRole } from "@/lib/useRole";
 import { RULE_IDS } from "@/screens/rules/logic";
+import { withDates } from "@/module-template/DateText";
 import "./style.css";
 
 /** The audit trail: every event, newest first, filtered by patient and by rule (REQ-AUD-1). Read-only. */
@@ -64,7 +65,7 @@ function Audit() {
                         <span className="muted small" data-testid="audit-by">{who(a.by)}</span>
                         {a.severity && <SeverityBadge severity={a.severity} testId="audit-severity" />}
                       </div>
-                      <p className="au-what" data-testid="audit-what">{a.what[lang]}</p>
+                      <p className="au-what" data-testid="audit-what">{withDates(a.what[lang])}</p>
                       {(a.patientId || a.ruleId) && (
                         <p className="au-ctx muted small">
                           {a.patientId && <span>{name(a.patientId)}</span>}

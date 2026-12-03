@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ConfidenceChip, ConfidenceMeter } from "@/module-template/confidence";
 import { ResponsibleAiNote } from "@/module-template/ResponsibleAiNote";
 import { approveSummary, currentSummary, editAndApprove, rejectSummary, requestDraft, summaryStatus } from "./summary";
+import { withDates } from "@/module-template/DateText";
 
 const entryDate = (db: ClinicDb, id: string): string =>
   [...db.visits, ...db.labs, ...db.scans, ...db.treatments].find((e) => e.id === id)?.date ?? "";
@@ -51,7 +52,7 @@ export function SummaryPanel({ db, patientId, update }: { db: ClinicDb; patientI
           <ol className="summary-sentences" data-testid="summary-text">
             {(s.sentences ?? []).map((x, i) => (
               <li key={i} data-testid="summary-sentence" data-sources={x.sources.join(" ")}>
-                <span className="summary-sentence-text">{x.text[lang]}</span>
+                <span className="summary-sentence-text">{withDates(x.text[lang])}</span>
                 {x.sources.length ? (
                   <span className="summary-sources" role="group" aria-label={t("summary.sourcesOf", { n: i + 1 })}>
                     {x.sources.map((id) => {
@@ -59,7 +60,7 @@ export function SummaryPanel({ db, patientId, update }: { db: ClinicDb; patientI
                       return (
                         <button key={id} type="button" className="summary-source" data-testid="summary-source" data-entry={id}
                           aria-label={t("summary.show", { entry: label })} onClick={() => showEntry(id)}>
-                          <Link2 aria-hidden="true" />{label}
+                          <Link2 aria-hidden="true" />{withDates(label)}
                         </button>
                       );
                     })}

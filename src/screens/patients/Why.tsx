@@ -4,6 +4,7 @@ import { CircleHelp } from "lucide-react";
 import { langOf } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { formatThreshold, type Condition, type Explanation, type RuleCheck } from "@/screens/rules/logic";
+import { withDates } from "@/module-template/DateText";
 
 /** A "Why?" toggle (44px) that opens the step-by-step explanation below it (REQ-CW-7). Clinician only: the record is not shown to a patient. */
 export function WhyToggle({ testId, children }: { testId: string; children: ReactNode }) {
@@ -42,12 +43,12 @@ export function WhySteps({ ex }: { ex: Explanation }) {
   return (
     <section className="why-check" data-testid="why-check" data-rule={ex.ruleId} data-version={v.version} aria-label={ruleName}>
       <ol className="why-steps">
-        <li data-testid="why-input"><span className="why-k">{t("why.step.input")}</span><span>{input}</span></li>
+        <li data-testid="why-input"><span className="why-k">{t("why.step.input")}</span><span>{withDates(input)}</span></li>
         <li data-testid="why-rule">
           <span className="why-k">{t("why.step.rule")}</span>
           <span>
             <b className="mono">{ruleName}</b> {v.title[lang]}.{" "}
-            {ex.validTo ? t("why.validRange", { date: ex.date, from: v.validFrom, to: ex.validTo }) : t("why.validOpen", { date: ex.date, from: v.validFrom })}
+            {withDates(ex.validTo ? t("why.validRange", { date: ex.date, from: v.validFrom, to: ex.validTo }) : t("why.validOpen", { date: ex.date, from: v.validFrom }))}
           </span>
         </li>
         <Comparison check={at} testId="why-compare" />
@@ -60,7 +61,7 @@ export function WhySteps({ ex }: { ex: Explanation }) {
           <li className="why-current" data-testid="why-current" data-version={current.rule.version} data-raises={current.raises}>
             <span className="why-k">{t("why.step.current")}</span>
             <span>
-              {t(current.raises ? "why.current.raise" : "why.current.none", { rule: `${current.rule.ruleId} v${current.rule.version}`, from: current.rule.validFrom })}{" "}
+              {withDates(t(current.raises ? "why.current.raise" : "why.current.none", { rule: `${current.rule.ruleId} v${current.rule.version}`, from: current.rule.validFrom }))}{" "}
               <span className="why-inline"><ComparisonText check={current} /> <Answer yes={current.met} /></span>{" "}
               <span className="muted">{t(raised ? "why.current.keepFlag" : "why.current.keep", { rule: ruleName })}</span>
             </span>
@@ -96,7 +97,7 @@ function ConditionStep({ c }: { c: Condition }) {
   return (
     <li data-testid="why-condition" data-key={c.key} data-met={c.met}>
       <span className="why-k">{t("why.step.condition")}</span>
-      <span>{text} <Answer yes={c.met} /></span>
+      <span>{withDates(text)} <Answer yes={c.met} /></span>
     </li>
   );
 }

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/module-template/EmptyState";
 import { PageHead } from "@/module-template/PageHead";
 import { ResponsibleAiNote } from "@/module-template/ResponsibleAiNote";
+import { withDates } from "@/module-template/DateText";
 import { ClinicScreen } from "@/lib/useClinic";
 import { useRole } from "@/lib/useRole";
 import { SeverityBadge } from "@/components/SeverityBadge";
@@ -84,9 +85,9 @@ function Record({ db, id, update }: { db: ClinicDb; id: string; update: Update }
         <h2 className="as-h3" id="stage-h">{t("record.stage")}</h2>
         <p className="stage-now"><b data-testid="record-stage">{stageName(p.stage)[lang]}</b> <span className="muted">{t("record.since")} <span data-testid="record-stage-since">{p.stageSince}</span></span></p>
         <Stepper p={p} />
-        <p className="next-step"><b>{t("record.nextStep")}:</b> {p.next.text[lang]} · {p.next.date}</p>
+        <p className="next-step"><b>{t("record.nextStep")}:</b> {withDates(p.next.text[lang])} · <span className="date">{p.next.date}</span></p>
         <TaskAnswers p={p} />
-        {p.stage === 5 && <p className="next-step"><b>{t("record.nextLab")}:</b> <span data-testid="next-lab-date">{p.next.date}</span></p>}
+        {p.stage === 5 && <p className="next-step"><b>{t("record.nextLab")}:</b> <span className="date" data-testid="next-lab-date">{p.next.date}</span></p>}
         {p.stage < 6 ? (
           <div className="advance-row">
             <Button variant="primary" data-testid="advance-stage" disabled={!!missing} onClick={() => update((d) => advance(d, id))}>{t("record.advance")}</Button>
@@ -142,7 +143,7 @@ function UrgentBanner({ db, id }: { db: ClinicDb; id: string }) {
           {urgent.map((f) => (
             <li key={f.id} data-testid="urgent-flag" data-rule={f.ruleId} data-version={f.version}>
               <span className="mono">{f.ruleId} v{f.version}</span>: {db.rules.find((r) => r.ruleId === f.ruleId && r.version === f.version)?.title[lang] ?? ""}
-              {" "}({formatThreshold(f.value, f.unit)} {f.unit}, {f.date})
+              {" "}({formatThreshold(f.value, f.unit)} {f.unit}, <span className="date">{f.date}</span>)
             </li>
           ))}
         </ul>
@@ -171,7 +172,7 @@ function TaskAnswers({ p }: { p: Patient }) {
       <ul>
         {p.next.tasks.map((k) => (
           <li key={k.id} data-testid="record-task" data-task={k.id} data-answer={k.answer?.value ?? ""}>
-            <span>{k.text[lang]}</span>{" "}
+            <span>{withDates(k.text[lang])}</span>{" "}
             <span className={`tag ${k.answer?.value === "understood" ? "ok" : k.answer ? "info" : ""}`} data-testid="record-task-answer">{t(`tasks.answer.${k.answer?.value ?? "none"}`)}</span>
             {k.answer && <span className="muted small"> {who(k.answer.by)} · <time dateTime={k.answer.at}>{k.answer.at.slice(0, 10)} {k.answer.at.slice(11, 16)}</time></span>}
           </li>
@@ -223,7 +224,7 @@ function RecordPanel({ db, p }: { db: ClinicDb; p: Patient }) {
           : <dd className="muted" data-testid="panel-dose-none">{t("panel.noDose")}</dd>}</div>
         <div><dt>{t("panel.tsh")}</dt>{last ? value("tsh", last.tsh, tsh) : <dd className="muted" data-testid="panel-tsh-none">{t("panel.noLabs")}</dd>}</div>
         <div><dt>{t("panel.ft4")}</dt>{last ? value("ft4", last.ft4, ft4) : <dd className="muted" data-testid="panel-ft4-none">{t("panel.noLabs")}</dd>}</div>
-        <div className="panel-next"><dt>{t("panel.next")}</dt><dd><span data-testid="panel-next-date" className="mono">{p.next.date}</span> <span className="muted">{p.next.text[lang]}</span></dd></div>
+        <div className="panel-next"><dt>{t("panel.next")}</dt><dd><span data-testid="panel-next-date" className="mono date">{p.next.date}</span> <span className="muted">{withDates(p.next.text[lang])}</span></dd></div>
       </dl>
     </aside>
   );
@@ -370,7 +371,7 @@ function FlagItem({ db, flag: f, update }: { db: ClinicDb; flag: Flag; update: U
       <dl className="flag-facts">
         <div><dt>{t("flags.value")}</dt><dd data-testid="flag-value">{formatThreshold(f.value, f.unit)} {f.unit}</dd></div>
         <div><dt>{t("flags.threshold")}</dt><dd data-testid="flag-threshold">{formatThreshold(f.threshold, f.unit)} {f.unit}</dd></div>
-        <div><dt>{t("flags.date")}</dt><dd data-testid="flag-date">{f.date}</dd></div>
+        <div><dt>{t("flags.date")}</dt><dd className="date" data-testid="flag-date">{f.date}</dd></div>
       </dl>
       {why && <WhyToggle testId="flag-why"><WhySteps ex={why} /><p className="muted small">{t("why.note")}</p></WhyToggle>}
       {open ? (
@@ -400,7 +401,7 @@ function LabsCard({ db, id }: { db: ClinicDb; id: string }) {
           <ul className="lab-list">
             {labs.map((l) => (
               <li key={l.id} id={`entry-${l.id}`} data-testid="lab-row" data-entry={l.id}>
-                <span className="mono" data-testid="lab-row-date">{l.date}</span>
+                <span className="mono date" data-testid="lab-row-date">{l.date}</span>
                 <span>{t("labs.tsh")} <b data-testid="lab-tsh-value">{l.tsh.toFixed(1)}</b> <small>{tsh.unit}</small> <span className={`tag ${state(l.tsh, tsh.min, tsh.max) === "ok" ? "ok" : "warn"}`}>{t(`labs.${state(l.tsh, tsh.min, tsh.max)}`)}</span></span>
                 <span>{t("labs.ft4")} <b data-testid="lab-ft4-value">{l.ft4.toFixed(1)}</b> <small>{ft4.unit}</small> <span className={`tag ${state(l.ft4, ft4.min, ft4.max) === "ok" ? "ok" : "warn"}`}>{t(`labs.${state(l.ft4, ft4.min, ft4.max)}`)}</span></span>
                 {l.file && <span className="tag info" data-testid="lab-row-source" data-file={l.file}>{t("labs.imported", { file: l.file })}</span>}
@@ -432,7 +433,7 @@ function ScansCard({ db, id }: { db: ClinicDb; id: string }) {
               <li key={s.id} id={`entry-${s.id}`} data-testid="scan-row" data-entry={s.id}>
                 <ScanImage scan={s} />
                 <div>
-                  <p className="mono" data-testid="scan-date">{s.date}</p>
+                  <p className="mono date" data-testid="scan-date">{s.date}</p>
                   <p data-testid="scan-findings">{s.findings[lang]}</p>
                 </div>
               </li>
@@ -454,7 +455,7 @@ function DosesCard({ db, id }: { db: ClinicDb; id: string }) {
       {doses.length === 0 ? <p className="muted">{t("treatment.none")}</p> : (
         <ul className="dose-list">
           {doses.map((d) => (
-            <li key={d.id} id={`entry-${d.id}`} data-testid="dose-row" data-entry={d.id}><b data-testid="dose-value">{d.doseUg} µg</b> <small>{t("treatment.perDay")}</small> <span className="mono" data-testid="dose-date">{d.date}</span></li>
+            <li key={d.id} id={`entry-${d.id}`} data-testid="dose-row" data-entry={d.id}><b data-testid="dose-value">{d.doseUg} µg</b> <small>{t("treatment.perDay")}</small> <span className="mono date" data-testid="dose-date">{d.date}</span></li>
           ))}
         </ul>
       )}
@@ -484,10 +485,10 @@ function TimelineCard({ db, id }: { db: ClinicDb; id: string }) {
           <li key={it.kind + it.key} id={ENTRY_KINDS.includes(it.kind) ? `tl-${it.key}` : undefined} data-testid="timeline-entry" data-kind={it.kind} data-at={it.at}>
             <div className="tl-head">
               <span className="tag info">{t(`timeline.kind.${it.kind}`)}</span>
-              <span className="mono" data-testid="entry-at">{it.at.length > 10 ? `${it.at.slice(0, 10)} ${it.at.slice(11, 16)}` : it.at}</span>
+              <span className="mono date" data-testid="entry-at">{it.at.length > 10 ? `${it.at.slice(0, 10)} ${it.at.slice(11, 16)}` : it.at}</span>
               <span className="muted small" data-testid="entry-by">{who(it.by)}</span>
             </div>
-            <p data-testid="entry-text">{text(it)}</p>
+            <p data-testid="entry-text">{withDates(text(it))}</p>
           </li>
         ))}
       </ol>

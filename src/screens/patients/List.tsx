@@ -9,6 +9,7 @@ import { ClinicScreen } from "@/lib/useClinic";
 import { REFERENCE_RANGE, stageName } from "@/domain/constants";
 import { SeverityBadge } from "@/components/SeverityBadge";
 import { labsOf, openFlagCount, questionsOf, sortPatients, tshState, urgentOpenFlags } from "./logic";
+import { withDates } from "@/module-template/DateText";
 
 /** The clinician's patient list: urgent flags first (REQ-CW-6), then most open flags, then the earliest next date (REQ-CW-1); the last TSH opens the lab trend (REQ-CW-4);
  *  a patient with questions about their next step is marked (REQ-PV-5). */
@@ -48,9 +49,9 @@ export function PatientList() {
                       <Link key="n" className="pl-link" to={`/patients/${p.id}`} data-testid={`patient-link-${p.id}`}><span data-testid="patient-name">{p.name[lang]}</span></Link>,
                       <span key="a" data-testid="patient-age">{p.age}</span>,
                       <span key="s" className="tag info" data-testid="patient-stage">{stageName(p.stage)[lang]}</span>,
-                      <span key="d" data-testid="patient-next-date">{p.next.date}</span>,
+                      <span key="d" className="date" data-testid="patient-next-date">{p.next.date}</span>,
                       <span key="x" className="pl-next">
-                        <span data-testid="patient-next">{p.next.text[lang]}</span>
+                        <span data-testid="patient-next">{withDates(p.next.text[lang])}</span>
                         {questions > 0 && <span className="tag info" data-testid="patient-questions"><MessageCircleQuestion aria-hidden="true" />{t("list.questions", { count: questions })}</span>}
                       </span>,
                       last

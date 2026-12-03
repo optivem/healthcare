@@ -15,6 +15,7 @@ import type { ClinicDb, NextTask, TaskAnswer } from "@/domain/types";
 import { answerTask, stageState } from "@/screens/patients/logic";
 import { approvedSummary } from "@/screens/patients/summary";
 import { accessLog, type AccessKind } from "./logic";
+import { withDates } from "@/module-template/DateText";
 import "./style.css";
 
 const ICON = { done: Check, current: CircleDot, upcoming: Circle } as const;
@@ -74,8 +75,8 @@ function MyPathway() {
                     <h3 id="pw-sum-h">{t("summary")}</h3>
                     {summary ? (
                       <>
-                        <p className="pw-summary" data-testid="pathway-summary">{summary.text[lang]}</p>
-                        {summary.decidedOn && <p className="inline-note">{t("summaryDate", { date: summary.decidedOn })}</p>}
+                        <p className="pw-summary" data-testid="pathway-summary">{withDates(summary.text[lang])}</p>
+                        {summary.decidedOn && <p className="inline-note">{withDates(t("summaryDate", { date: summary.decidedOn }))}</p>}
                       </>
                     ) : <p data-testid="pathway-no-summary">{t("noSummary")}</p>}
                   </section>
@@ -102,7 +103,7 @@ function TaskItem({ task, readOnly, onAnswer }: { task: NextTask; readOnly: bool
       <span className="pw-ico" aria-hidden="true">{answer === "understood" ? <Check /> : answer === "questions" ? <MessageCircleQuestion /> : <Circle />}</span>
       <div className="pw-task-body">
         <span className="pw-state">{t(`tasks.kind.${task.kind}`)}</span>
-        <p className={task.kind === "step" ? "pw-next-text" : "pw-task-text"} data-testid={task.kind === "step" ? "pathway-next" : "pathway-task-text"}>{task.text[lang]}</p>
+        <p className={task.kind === "step" ? "pw-next-text" : "pw-task-text"} data-testid={task.kind === "step" ? "pathway-next" : "pathway-task-text"}>{withDates(task.text[lang])}</p>
         <div className="pw-task-actions" role="group" aria-label={t("tasks.answerLabel")}>
           <Button variant={answer === "understood" ? "primary" : "default"} aria-pressed={answer === "understood"} disabled={readOnly}
             data-testid="task-understand" onClick={() => onAnswer("understood")}>{t("tasks.understand")}</Button>

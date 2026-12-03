@@ -135,7 +135,7 @@ function RowCard({ row: r, name }: { row: PreviewRow; name?: Text }) {
         {name ? <b>{name[lang]}</b> : <b>{t("row.noMatch")}</b>} <span className="mono muted">{r.patientId || "—"}</span>
       </p>
       <dl className="li-facts">
-        <div><dt>{t("row.date")}</dt><dd className="mono" data-testid="import-row-date">{r.date || "—"}</dd></div>
+        <div><dt>{t("row.date")}</dt><dd className="mono date" data-testid="import-row-date">{r.date || "—"}</dd></div>
         <div><dt>TSH</dt><dd data-testid="import-row-tsh"><MeasureText m={r.tsh} unit="mIU/L" /></dd></div>
         <div><dt>{t("row.ft4")}</dt><dd data-testid="import-row-ft4" data-converted={r.ft4.converted}><MeasureText m={r.ft4} unit="pmol/L" /></dd></div>
       </dl>
