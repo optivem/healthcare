@@ -285,6 +285,34 @@
         {
           "title": "[REQ-LAB-1] an uploaded file: a future date is impossible, a wrong header is refused, a file without valid rows cannot be saved",
           "file": "tests/acceptance/lab-import.spec.ts"
+        },
+        {
+          "title": "[REQ-LAB-1] a valid row has no errors",
+          "file": "tests/unit/lab-import.test.ts"
+        },
+        {
+          "title": "[REQ-LAB-1] free T4 in ng/dL is converted to pmol/L",
+          "file": "tests/unit/lab-import.test.ts"
+        },
+        {
+          "title": "[REQ-LAB-1] an unknown patient is an error",
+          "file": "tests/unit/lab-import.test.ts"
+        },
+        {
+          "title": "[REQ-LAB-1] a missing value is an error",
+          "file": "tests/unit/lab-import.test.ts"
+        },
+        {
+          "title": "[REQ-LAB-1] an unknown unit is an error",
+          "file": "tests/unit/lab-import.test.ts"
+        },
+        {
+          "title": "[REQ-LAB-1] an impossible value or date is an error",
+          "file": "tests/unit/lab-import.test.ts"
+        },
+        {
+          "title": "[REQ-LAB-1] a duplicate result is an error",
+          "file": "tests/unit/lab-import.test.ts"
         }
       ],
       "hazards": [
@@ -510,6 +538,30 @@
         {
           "title": "[REQ-RULE-2] p6's TSH 6.2 flag from July stays on v1",
           "file": "tests/acceptance/rules.spec.ts"
+        },
+        {
+          "title": "[REQ-RULE-2] TSH-HIGH v2 raises above 4.0 mIU/L and not at 4.0",
+          "file": "tests/unit/rules.test.ts"
+        },
+        {
+          "title": "[REQ-RULE-2] TSH-LOW-TREATED raises only for a patient on a dose",
+          "file": "tests/unit/rules.test.ts"
+        },
+        {
+          "title": "[REQ-RULE-2] FT4-LOW raises only with TSH above the reference range",
+          "file": "tests/unit/rules.test.ts"
+        },
+        {
+          "title": "[REQ-RULE-2] NODULE-SIZE raises for a nodule of 10 mm or more with TI-RADS 4 or 5",
+          "file": "tests/unit/rules.test.ts"
+        },
+        {
+          "title": "[REQ-RULE-2] the version valid on the result's date applies",
+          "file": "tests/unit/rules.test.ts"
+        },
+        {
+          "title": "[REQ-RULE-2] TSH 4.3 raises no flag under v1 (> 4.5) but does under v2 (> 4.0)",
+          "file": "tests/unit/rules.test.ts"
         }
       ],
       "hazards": [
@@ -524,6 +576,10 @@
         {
           "title": "[REQ-RULE-3] a flag records the rule ID and version that raised it, the value and the threshold",
           "file": "tests/acceptance/rules.spec.ts"
+        },
+        {
+          "title": "[REQ-RULE-3] a flag records the rule ID, version, value and threshold",
+          "file": "tests/unit/rules.test.ts"
         }
       ],
       "hazards": [
