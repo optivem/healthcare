@@ -36,7 +36,8 @@
     },
     "saved": {
       "understood": "Thank you. Your care team can see that this is clear.",
-      "questions": "Thank you. Your care team can see you have questions and will go through them with you."
+      "questions": "Thank you. Your care team can see you have questions and will go through them with you.",
+      "resolved": "Your care team has talked your questions through with you. If anything is still unclear, tap \"I have questions\" again."
     }
   }
 }

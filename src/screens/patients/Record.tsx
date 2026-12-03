@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, ChevronRight, MessageCircleQuestion, OctagonAlert } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, MessageCircleQuestion, OctagonAlert } from "lucide-react";
 import { REFERENCE_RANGE, STAGES, TODAY, stageName } from "@/domain/constants";
 import type { ClinicDb, Flag, Patient } from "@/domain/types";
 import { langOf } from "@/i18n";
@@ -20,7 +20,7 @@ import { SummaryPanel } from "./SummaryPanel";
 import { WhySteps, WhyToggle } from "./Why";
 import {
   acknowledgeFlag, adjustDose, advance, dosesOf, flagsOfPatient, labsOf, missingFor, openFlagCount, patientOf, questionsOf, recordDecision, recordLab,
-  recordScan, recordVisit, scansOf, stageState, timeline, urgentOpenFlags, viewRecord, type DecisionKind,
+  recordScan, recordVisit, resolveQuestion, scansOf, stageState, timeline, urgentOpenFlags, viewRecord, type DecisionKind,
 } from "./logic";
 
 type Form = "visit" | "lab" | "scan" | "decision" | "dose" | null;
@@ -86,7 +86,7 @@ function Record({ db, id, update }: { db: ClinicDb; id: string; update: Update }
         <p className="stage-now"><b data-testid="record-stage">{stageName(p.stage)[lang]}</b> <span className="muted">{t("record.since")} <span data-testid="record-stage-since">{p.stageSince}</span></span></p>
         <Stepper p={p} />
         <p className="next-step"><b>{t("record.nextStep")}:</b> {withDates(p.next.text[lang])} · <span className="date">{p.next.date}</span></p>
-        <TaskAnswers p={p} />
+        <TaskAnswers p={p} update={update} />
         {p.stage === 5 && <p className="next-step"><b>{t("record.nextLab")}:</b> <span className="date" data-testid="next-lab-date">{p.next.date}</span></p>}
         {p.stage < 6 ? (
           <div className="advance-row">
@@ -154,27 +154,44 @@ function UrgentBanner({ db, id }: { db: ClinicDb; id: string }) {
   );
 }
 
-/** The patient's answers to the tasks of the next step (REQ-PV-5): "I have questions" stands out; each answer shows who and when. */
-function TaskAnswers({ p }: { p: Patient }) {
+/** The patient's answers to the tasks of the next step (REQ-PV-5): "I have questions" stands out; each answer shows who and when.
+ *  The clinician marks each open question as talked through (REQ-CW-8). */
+function TaskAnswers({ p, update }: { p: Patient; update: Update }) {
   const { t, i18n } = useTranslation("patients");
   const lang = langOf(i18n.language);
-  const { who } = useRole();
+  const { role, who } = useRole();
   const questions = questionsOf(p);
+  const answerKey = (a: NonNullable<Patient["next"]["tasks"][number]["answer"]>) => (a.resolved ? "resolved" : a.value);
   return (
     <div className="task-answers" data-testid="record-tasks">
       {questions.length > 0 && (
-        <p className="task-questions" data-testid="record-questions">
+        <div className="task-questions" data-testid="record-questions">
           <MessageCircleQuestion aria-hidden="true" />
-          <span><b>{t("tasks.questionsTitle")}</b> {questions.map((k) => k.text[lang]).join(" · ")}</span>
-        </p>
+          <div className="task-questions-body">
+            <b>{t("tasks.questionsTitle")}</b>
+            <ul>
+              {questions.map((k) => (
+                <li key={k.id} data-testid="record-question" data-task={k.id}>
+                  <span>{withDates(k.text[lang])}</span>
+                  {role === "clinician" && (
+                    <Button data-testid="question-resolve" onClick={() => update((d) => resolveQuestion(d, p.id, k.id))}>
+                      <Check aria-hidden="true" />{t("tasks.resolve")}
+                    </Button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       )}
       <h3 className="as-h3 small-h">{t("tasks.title")}</h3>
       <ul>
         {p.next.tasks.map((k) => (
-          <li key={k.id} data-testid="record-task" data-task={k.id} data-answer={k.answer?.value ?? ""}>
+          <li key={k.id} data-testid="record-task" data-task={k.id} data-answer={k.answer?.value ?? ""} data-resolved={k.answer?.resolved ? "true" : "false"}>
             <span>{withDates(k.text[lang])}</span>{" "}
-            <span className={`tag ${k.answer?.value === "understood" ? "ok" : k.answer ? "info" : ""}`} data-testid="record-task-answer">{t(`tasks.answer.${k.answer?.value ?? "none"}`)}</span>
+            <span className={`tag ${k.answer?.value === "understood" || k.answer?.resolved ? "ok" : k.answer ? "info" : ""}`} data-testid="record-task-answer">{t(`tasks.answer.${k.answer ? answerKey(k.answer) : "none"}`)}</span>
             {k.answer && <span className="muted small"> {who(k.answer.by)} · <time dateTime={k.answer.at}>{k.answer.at.slice(0, 10)} {k.answer.at.slice(11, 16)}</time></span>}
+            {k.answer?.resolved && <span className="muted small" data-testid="record-task-resolved"> · {t("tasks.resolvedBy", { who: who(k.answer.resolved.by) })} <time dateTime={k.answer.resolved.at}>{k.answer.resolved.at.slice(0, 10)} {k.answer.resolved.at.slice(11, 16)}</time></span>}
           </li>
         ))}
       </ul>

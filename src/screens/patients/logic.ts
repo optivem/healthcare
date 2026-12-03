@@ -177,11 +177,12 @@ export function viewRecord(db: ClinicDb, id: string, by: Actor = "clinician"): C
 // ---- The patient's next-step tasks (REQ-PV-5) -------------------------------------------------------------------------------
 
 /** The patient answers one task of their next step: "I understand" or "I have questions". The answer keeps who and when and goes
- *  into the audit trail; answering again (the other answer) is logged too. Answering the same way twice changes nothing. */
+ *  into the audit trail; answering again (the other answer) is logged too. Answering the same way twice changes nothing, except that
+ *  "I have questions" after the clinician talked it through opens a new question (REQ-CW-8). */
 export function answerTask(db: ClinicDb, id: string, taskId: string, value: TaskAnswer, by: Actor = "patient"): ClinicDb {
   const p = patientOf(db, id);
   const task = p?.next.tasks.find((x) => x.id === taskId);
-  if (!p || !task || task.answer?.value === value) return db;
+  if (!p || !task || (task.answer?.value === value && !task.answer.resolved)) return db;
   const withEntry = withAudit(db, [{
     by, kind: value === "understood" ? "task-understood" : "task-questions", patientId: id,
     what: value === "understood"
@@ -193,8 +194,23 @@ export function answerTask(db: ClinicDb, id: string, taskId: string, value: Task
   return upPatient(withEntry, id, (x) => ({ ...x, next: { ...x.next, tasks: x.next.tasks.map((k) => (k.id === taskId ? { ...k, answer } : k)) } }));
 }
 
-/** The tasks of a patient's next step the patient has questions about (patient list and record). */
-export const questionsOf = (p: Patient): NextTask[] => (p.next.tasks ?? []).filter((k) => k.answer?.value === "questions");
+/** The tasks of a patient's next step the patient has open questions about (patient list and record); talked-through ones are left out. */
+export const questionsOf = (p: Patient): NextTask[] => (p.next.tasks ?? []).filter((k) => k.answer?.value === "questions" && !k.answer.resolved);
+
+/** The clinician marks a patient's question about one task as talked through (REQ-CW-8): kept on the answer with who and when and
+ *  logged in the audit trail. Only an open "I have questions" can be resolved; the patient answering again opens a new one. */
+export function resolveQuestion(db: ClinicDb, id: string, taskId: string, by: Actor = "clinician"): ClinicDb {
+  const p = patientOf(db, id);
+  const task = p?.next.tasks.find((x) => x.id === taskId);
+  if (!p || !task?.answer || task.answer.value !== "questions" || task.answer.resolved) return db;
+  const withEntry = withAudit(db, [{
+    by, kind: "question-resolved", patientId: id,
+    what: T(`Question talked through: ${task.text.en}`, `Питање разјашњено: ${task.text.sr}`),
+    before: "questions", after: "resolved",
+  }]);
+  const resolved = { at: withEntry.audit[0].at, by };
+  return upPatient(withEntry, id, (x) => ({ ...x, next: { ...x.next, tasks: x.next.tasks.map((k) => (k.id === taskId && k.answer ? { ...k, answer: { ...k.answer, resolved } } : k)) } }));
+}
 
 // ---- The longitudinal record, newest first (REQ-PATH-4) -----------------------------------------------------------------------
 

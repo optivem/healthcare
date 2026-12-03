@@ -119,4 +119,10 @@
 .task-answers ul { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 4px; }
 .task-answers li { overflow-wrap: anywhere; }
 .task-questions { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 8px; padding: 8px 10px; border-radius: var(--t-radius-btn); background: var(--t-info-bg); color: var(--t-ink); border-left: 4px solid var(--t-accent); overflow-wrap: anywhere; }
-.task-questions svg { flex: none; width: 18px; height: 18px; color: var(--t-info); margin-top: 2px; }
+.task-questions > svg { flex: none; width: 18px; height: 18px; color: var(--t-info); margin-top: 2px; }
+/* Open questions, each with "Talked through" for the clinician (REQ-CW-8): 44px tap targets, wrapping at 360px. */
+.task-questions-body { flex: 1; min-width: 0; }
+.task-questions-body ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; }
+.task-questions-body li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; }
+.task-questions-body li > span { min-width: 0; flex: 1 1 160px; }
+.task-questions-body .btn { min-height: var(--t-tap); }

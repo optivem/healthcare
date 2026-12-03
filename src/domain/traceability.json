@@ -274,6 +274,32 @@
       ]
     },
     {
+      "id": "REQ-CW-8",
+      "section": "Clinician workspace",
+      "text": "On the record the clinician marks a patient's question (\"I have questions\", REQ-PV-5) as talked through, one task at a time (44px tap target, no horizontal scroll at 360px). It is logged in the audit trail with who and when, kept on the answer, and the patient no longer shows as having questions on the patient list or the record. The patient sees a calm \"talked through\" state instead of the open question; tapping \"I have questions\" again, or a new next step, opens a new question. Saved demo data without this field loads as unresolved. English and Serbian.",
+      "tests": [
+        {
+          "title": "[REQ-CW-8] the clinician marks a question as talked through: logged, off the list, calm for the patient",
+          "file": "tests/acceptance/next-steps.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-8] asking again after the question was talked through opens a new question",
+          "file": "tests/acceptance/next-steps.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-8] at 360px \"Talked through\" is a 44px tap target with no horizontal scroll (${theme})",
+          "file": "tests/acceptance/next-steps.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-8] demo data saved before resolving existed loads an open question as unresolved",
+          "file": "tests/acceptance/next-steps.spec.ts"
+        }
+      ],
+      "hazards": [
+        "HAZ-13"
+      ]
+    },
+    {
       "id": "REQ-LAB-1",
       "section": "Lab import",
       "text": "The clinician uploads a CSV with the columns `patient_id`, `date`, `tsh`, `tsh_unit`, `ft4`, `ft4_unit` (or uses the sample file) and sees a preview before anything is saved: each row matched to a patient, units checked and converted to the record's units (TSH mIU/L; free T4 pmol/L, ng/dL × 12.871), and the errors of each row: unknown patient, missing value, unknown unit, impossible value (an impossible or future date, a number outside the plausible limits) and duplicate result (the patient already has a result on that date, in the record or earlier in the file).",
@@ -868,7 +894,8 @@
       "sr": "Пацијента уплаше или збуне сирова упозорења и називи правила, или не разуме шта треба да уради даље.",
       "controls": [
         "REQ-PV-2",
-        "REQ-PV-5"
+        "REQ-PV-5",
+        "REQ-CW-8"
       ]
     }
   ]

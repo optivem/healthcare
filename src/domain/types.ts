@@ -31,8 +31,9 @@ export interface NextTask {
   id: string;
   kind: "step" | "prep";
   text: Text;
-  /** The patient's latest answer with who and when; every answer is also in the audit trail. */
-  answer?: { value: TaskAnswer; at: DateTimeStr; by: Actor };
+  /** The patient's latest answer with who and when; every answer is also in the audit trail. `resolved` is set when the clinician
+   *  marks "I have questions" as talked through (REQ-CW-8); missing means still open. A new answer starts without it. */
+  answer?: { value: TaskAnswer; at: DateTimeStr; by: Actor; resolved?: { at: DateTimeStr; by: Actor } };
 }
 
 export interface Visit { id: string; patientId: string; date: DateStr; by: Actor; notes: Text }
@@ -107,7 +108,7 @@ export interface Summary {
 export type AuditKind =
   | "rule-published" | "flag-raised" | "flag-acknowledged" | "stage-changed" | "record-entry"
   | "summary-drafted" | "summary-approved" | "summary-edited" | "summary-rejected"
-  | "task-understood" | "task-questions" | "record-viewed" | "lab-import";
+  | "task-understood" | "task-questions" | "question-resolved" | "record-viewed" | "lab-import";
 export interface AuditEntry {
   id: string;
   at: DateTimeStr;

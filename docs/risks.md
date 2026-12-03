@@ -60,5 +60,5 @@ Severity, simplified: **high** could lead to a wrong treatment or a missed one; 
   - SR: Одлука се касније не може реконструисати: недостаје ко је шта урадио и када, или је запис преписан.
 - **HAZ-13** A patient is alarmed or confused by raw flags and rule names, or does not understand what to do next.
   - Severity: low
-  - Controls: REQ-PV-2, REQ-PV-5
+  - Controls: REQ-PV-2, REQ-PV-5, REQ-CW-8
   - SR: Пацијента уплаше или збуне сирова упозорења и називи правила, или не разуме шта треба да уради даље.

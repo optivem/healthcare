@@ -98,9 +98,11 @@ function TaskItem({ task, readOnly, onAnswer }: { task: NextTask; readOnly: bool
   const { t, i18n } = useTranslation("my-pathway");
   const lang = langOf(i18n.language);
   const answer = task.answer?.value;
+  // A question the care team talked through (REQ-CW-8) shows a calm "talked through" state.
+  const resolved = answer === "questions" && !!task.answer?.resolved;
   return (
-    <li className="pw-task" data-testid="pathway-task" data-task={task.id} data-kind={task.kind} data-answer={answer ?? ""}>
-      <span className="pw-ico" aria-hidden="true">{answer === "understood" ? <Check /> : answer === "questions" ? <MessageCircleQuestion /> : <Circle />}</span>
+    <li className="pw-task" data-testid="pathway-task" data-task={task.id} data-kind={task.kind} data-answer={answer ?? ""} data-resolved={resolved ? "true" : "false"}>
+      <span className="pw-ico" aria-hidden="true">{answer === "understood" || resolved ? <Check /> : answer === "questions" ? <MessageCircleQuestion /> : <Circle />}</span>
       <div className="pw-task-body">
         <span className="pw-state">{t(`tasks.kind.${task.kind}`)}</span>
         <p className={task.kind === "step" ? "pw-next-text" : "pw-task-text"} data-testid={task.kind === "step" ? "pathway-next" : "pathway-task-text"}>{withDates(task.text[lang])}</p>
@@ -110,7 +112,7 @@ function TaskItem({ task, readOnly, onAnswer }: { task: NextTask; readOnly: bool
           <Button variant={answer === "questions" ? "primary" : "default"} aria-pressed={answer === "questions"} disabled={readOnly}
             data-testid="task-questions" onClick={() => onAnswer("questions")}>{t("tasks.questions")}</Button>
         </div>
-        {answer && <p className="pw-task-note" data-testid="task-answer-note" aria-live="polite">{t(`tasks.saved.${answer}`)}</p>}
+        {answer && <p className="pw-task-note" data-testid="task-answer-note" aria-live="polite">{t(`tasks.saved.${resolved ? "resolved" : answer}`)}</p>}
       </div>
     </li>
   );

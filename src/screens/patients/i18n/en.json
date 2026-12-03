@@ -223,10 +223,13 @@
   "tasks": {
     "title": "Patient's to-do for the next step",
     "questionsTitle": "The patient has questions about:",
+    "resolve": "Talked through",
+    "resolvedBy": "talked through by {{who}}",
     "answer": {
       "none": "No answer yet",
       "understood": "I understand",
-      "questions": "I have questions"
+      "questions": "I have questions",
+      "resolved": "Questions talked through"
     }
   }
 }
