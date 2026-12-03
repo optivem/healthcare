@@ -1,6 +1,6 @@
 # Healthcare
 
-[![CI](https://github.com/optivem/healthcare/actions/workflows/ci.yml/badge.svg)](https://github.com/optivem/healthcare/actions/workflows/ci.yml)
+[![pipeline](https://github.com/optivem/healthcare/actions/workflows/pipeline.yml/badge.svg)](https://github.com/optivem/healthcare/actions/workflows/pipeline.yml)
 
 "Healthcare" ("Здравство"): a phone-first demo web app for following patients through ultrasound and lab results at an invented clinic, "Дијагностички центар" (Diagnostic Centre). The example pathway is thyroid follow-up: stages from first visit to a stable dose, versioned clinical rules that raise flags, an audit trail, a calm patient view and an AI-drafted summary that a clinician approves. English and Serbian Cyrillic. AI suggests, a person decides. All data is invented; this is not medical advice.
 
