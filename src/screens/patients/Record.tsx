@@ -16,6 +16,7 @@ import { useRole } from "@/lib/useRole";
 import { SeverityBadge } from "@/components/SeverityBadge";
 import { explainFlag, explainLab, formatThreshold, severityRank } from "@/screens/rules/logic";
 import { LabTrend, ScanImage } from "./charts";
+import { ScanPictures } from "./ScanPictures";
 import { SummaryPanel } from "./SummaryPanel";
 import { WhySteps, WhyToggle } from "./Why";
 import {
@@ -448,7 +449,7 @@ function ScansCard({ db, id }: { db: ClinicDb; id: string }) {
           <ul className="scan-list">
             {scans.map((s) => (
               <li key={s.id} id={`entry-${s.id}`} data-testid="scan-row" data-entry={s.id}>
-                <ScanImage scan={s} />
+                {s.images?.length ? <ScanPictures images={s.images} findings={s.findings[lang]} date={s.date} /> : <ScanImage scan={s} />}
                 <div>
                   <p className="mono date" data-testid="scan-date">{s.date}</p>
                   <p data-testid="scan-findings">{s.findings[lang]}</p>

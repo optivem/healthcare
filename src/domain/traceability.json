@@ -300,6 +300,42 @@
       ]
     },
     {
+      "id": "REQ-CW-9",
+      "section": "Clinician workspace",
+      "text": "A scan on the record shows its ultrasound images: one or more free-licence example images, labelled \"Example image\" with the author, licence and a link to the source (credits in `public/scans/CREDITS.md`; no patient data in the image or its metadata). Tapping an image opens it full screen, with pinch zoom and pan on phones, wheel zoom with a mouse, and zoom in / out / reset buttons (44px tap targets); Esc or the close button closes it. A scan without an image shows the drawing instead. Saved demo data without images loads with the sample images for the sample scans. Works at 360px with no horizontal scroll; English and Serbian.",
+      "tests": [
+        {
+          "title": "[REQ-CW-9] a scan shows its example images with the author, licence and source",
+          "file": "tests/acceptance/scan-images.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-9] tapping an image opens it full screen; it zooms in, out and back, and Esc closes it",
+          "file": "tests/acceptance/scan-images.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-9] two fingers pinch to zoom in the viewer",
+          "file": "tests/acceptance/scan-images.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-9] a scan without an image shows the drawing",
+          "file": "tests/acceptance/scan-images.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-9] the images and the viewer work at 360px with no horizontal scroll, in Serbian too",
+          "file": "tests/acceptance/scan-images.spec.ts"
+        },
+        {
+          "title": "[REQ-CW-9] saved demo data without images loads with the sample images; other scans keep the drawing",
+          "file": "tests/unit/seed.test.ts"
+        },
+        {
+          "title": "[REQ-CW-9] every sample scan image has a source, author and licence",
+          "file": "tests/unit/seed.test.ts"
+        }
+      ],
+      "hazards": []
+    },
+    {
       "id": "REQ-LAB-1",
       "section": "Lab import",
       "text": "The clinician uploads a CSV with the columns `patient_id`, `date`, `tsh`, `tsh_unit`, `ft4`, `ft4_unit` (or uses the sample file) and sees a preview before anything is saved: each row matched to a patient, units checked and converted to the record's units (TSH mIU/L; free T4 pmol/L, ng/dL × 12.871), and the errors of each row: unknown patient, missing value, unknown unit, impossible value (an impossible or future date, a number outside the plausible limits) and duplicate result (the patient already has a result on that date, in the record or earlier in the file).",

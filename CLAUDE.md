@@ -11,7 +11,7 @@ This repo follows the demo-app standard in [optivem/demo](https://github.com/opt
 - **Work on `main` only.** No feature branches, no pull requests.
 - **Commit with `gh optivem commit`.** It commits and pushes straight to `main`; never force-push. The push is the deploy.
 - **Backlog in GitHub issues.** New ideas, follow-ups and checks go into issues in `optivem/healthcare` (`gh issue create`), never files under `plans/`. The repo is public, so issues never name a real clinic, person or patient.
-- **Never name a real clinic, person or patient.** All data is invented: names, lab values, scans, dates.
+- **Never name a real clinic, person or patient.** All data is invented: names, lab values, scan findings, dates. Scan images are free-licence example images (`public/scans/`, credits in `CREDITS.md`), anonymised with metadata stripped, never of a named patient, and labelled "Example image".
 - **Not medical advice.** Thresholds are simplified and the screen says so.
 - **AI suggests, a person decides.**
   - Every AI draft is marked "Draft, not yet approved" and shows the record entries it used and its confidence.

@@ -45,5 +45,11 @@ export const withSentences = (db: ClinicDb): ClinicDb => ({
   summaries: db.summaries.map((s) => (Array.isArray(s.sentences) ? s : { ...s, sentences: [{ text: s.text, sources: [...(s.usedEntries ?? [])] }] })),
 });
 
+/** State saved before scans had images still loads: a sample scan gets its sample images, any other scan keeps the drawing (REQ-CW-9). */
+export const withScanImages = (db: ClinicDb): ClinicDb => {
+  const images = new Map(clinicSeed().scans.map((s) => [s.id, s.images]));
+  return { ...db, scans: db.scans.map((s) => (Array.isArray(s.images) || !images.get(s.id) ? s : { ...s, images: images.get(s.id) })) };
+};
+
 /** Saved state in today's shape: fills what older saved demo data lacks, without a schema bump. */
-export const withDefaults = (db: ClinicDb): ClinicDb => withSentences(withTasks(withSeverities(db)));
+export const withDefaults = (db: ClinicDb): ClinicDb => withScanImages(withSentences(withTasks(withSeverities(db))));

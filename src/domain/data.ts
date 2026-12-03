@@ -1,7 +1,7 @@
 // The invented sample data of the demo (docs/requirements.md). Only src/mocks/seed.ts imports this file;
 // screens read it through GET /api/clinic. All people, values and dates are invented. Not medical advice.
 import type {
-  Actor, AuditEntry, ClinicDb, Flag, Lab, Patient, RuleVersion, Scan, Severity, StageId, Summary, Text, Treatment, Visit,
+  Actor, AuditEntry, ClinicDb, Flag, Lab, Patient, RuleVersion, Scan, ScanPicture, Severity, StageId, Summary, Text, Treatment, Visit,
 } from "./types";
 import { nextTasks } from "./constants";
 
@@ -81,12 +81,21 @@ const labs = (): Lab[] => [
   lab(1, "p7", "2026-02-23", 4.4, 12.8), lab(2, "p7", "2026-04-13", 4.1, 14.5), lab(3, "p7", "2026-06-01", 1.9, 16.0), lab(4, "p7", "2026-08-24", 2.1, 15.8),
 ];
 
+// Example images from Wikimedia Commons (cropped, metadata stripped); the findings stay invented (REQ-CW-9).
+const commons = (file: string, name: string): ScanPicture =>
+  ({ src: `/scans/${name}.jpg`, author: "Nevit Dilmen", licence: "CC BY-SA 3.0", source: `https://commons.wikimedia.org/wiki/File:${file}` });
+const IMG = {
+  nodule1: commons("Thyroid_ultrasound_110321103242_1039200.jpg", "thyroid-nodule-1"),
+  nodule2: commons("Thyroid_ultrasound_110302081524_0819480.jpg", "thyroid-nodule-2"),
+  normal1: commons("Thyroid_ultrasound_110314142256_1423520.jpg", "thyroid-normal-1"),
+  normal2: commons("Thyroid_ultrasound_110304142324_1439030.jpg", "thyroid-normal-2"),
+};
 const scans = (): Scan[] => [
-  { id: "p3-scan-1", patientId: "p3", date: "2026-11-25", by: C, nodules: [{ sizeMm: 14, tirads: 4 }], findings: T("One nodule, 14 mm, TI-RADS 4, right lobe.", "Један чвор, 14 mm, TI-RADS 4, десни режањ.") },
-  { id: "p4-scan-1", patientId: "p4", date: "2026-11-16", by: C, nodules: [], findings: T("No nodules. Thyroid slightly enlarged.", "Без чворова. Штитаста жлезда благо увећана.") },
-  { id: "p5-scan-1", patientId: "p5", date: "2026-07-30", by: C, nodules: [], findings: T("No nodules.", "Без чворова.") },
-  { id: "p6-scan-1", patientId: "p6", date: "2026-07-14", by: C, nodules: [], findings: T("No nodules.", "Без чворова.") },
-  { id: "p7-scan-1", patientId: "p7", date: "2026-02-26", by: C, nodules: [], findings: T("No nodules.", "Без чворова.") },
+  { id: "p3-scan-1", patientId: "p3", date: "2026-11-25", by: C, nodules: [{ sizeMm: 14, tirads: 4 }], findings: T("One nodule, 14 mm, TI-RADS 4, right lobe.", "Један чвор, 14 mm, TI-RADS 4, десни режањ."), images: [IMG.nodule1, IMG.nodule2] },
+  { id: "p4-scan-1", patientId: "p4", date: "2026-11-16", by: C, nodules: [], findings: T("No nodules. Thyroid slightly enlarged.", "Без чворова. Штитаста жлезда благо увећана."), images: [IMG.normal1] },
+  { id: "p5-scan-1", patientId: "p5", date: "2026-07-30", by: C, nodules: [], findings: T("No nodules.", "Без чворова."), images: [IMG.normal2] },
+  { id: "p6-scan-1", patientId: "p6", date: "2026-07-14", by: C, nodules: [], findings: T("No nodules.", "Без чворова."), images: [IMG.normal1] },
+  { id: "p7-scan-1", patientId: "p7", date: "2026-02-26", by: C, nodules: [], findings: T("No nodules.", "Без чворова."), images: [IMG.normal2] },
 ];
 
 const tr = (n: number, patientId: string, date: string, kind: Treatment["kind"], doseUg: number, en: string, sr: string): Treatment =>

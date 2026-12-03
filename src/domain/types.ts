@@ -40,7 +40,10 @@ export interface Visit { id: string; patientId: string; date: DateStr; by: Actor
 /** A lab result; TSH in mIU/L, free T4 in pmol/L. `file` is the lab file it was imported from (by "lab-import", REQ-LAB-2). */
 export interface Lab { id: string; patientId: string; date: DateStr; by: Actor; tsh: number; ft4: number; file?: string }
 export interface Nodule { sizeMm: number; tirads: 1 | 2 | 3 | 4 | 5 }
-export interface Scan { id: string; patientId: string; date: DateStr; by: Actor; nodules: Nodule[]; findings: Text }
+/** A free-licence example ultrasound image (public/scans/, credits in public/scans/CREDITS.md): never of a named patient. */
+export interface ScanPicture { src: string; author: string; licence: string; source: string }
+/** `images` missing or empty: the record shows the drawing instead (REQ-CW-9). */
+export interface Scan { id: string; patientId: string; date: DateStr; by: Actor; nodules: Nodule[]; findings: Text; images?: ScanPicture[] }
 export type TreatmentKind = "start" | "dose" | "watch" | "biopsy";
 /** `doseUg` is micrograms of levothyroxine per day (start, dose). */
 export interface Treatment { id: string; patientId: string; date: DateStr; by: Actor; kind: TreatmentKind; doseUg?: number; note: Text }

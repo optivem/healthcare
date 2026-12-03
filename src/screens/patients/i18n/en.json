@@ -178,8 +178,19 @@
     "title": "Ultrasound scans",
     "none": "No scans yet.",
     "image": "Ultrasound drawing of the thyroid: {{findings}}",
-    "note": "Schematic drawing with invented findings, not a real scan.",
-    "nodule": "{{mm}} mm · TI-RADS {{n}}"
+    "note": "Findings are invented. Images are free-licence example images, not this patient's scan; a scan without an image shows a schematic drawing.",
+    "nodule": "{{mm}} mm · TI-RADS {{n}}",
+    "example": "Example image",
+    "credit": "{{author}}, {{licence}}, cropped",
+    "source": "Source",
+    "sourceN": "Source {{n}}",
+    "viewTitle": "Ultrasound {{date}}, image {{n}} of {{total}}",
+    "open": "Open full screen: {{title}}",
+    "close": "Close image",
+    "imageAlt": "Example thyroid ultrasound image. Findings: {{findings}}",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "zoomReset": "Reset zoom"
   },
   "treatment": {
     "title": "Treatment: dose over time",

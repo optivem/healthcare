@@ -26,7 +26,7 @@ Set language, theme and who is using the app with a query string, for example `/
 |---|---|---|
 | `/` | everyone | Home: the screens of the current role |
 | `/patients` | clinician | Patient list sorted by open flags, then next date |
-| `/patients/:id` | clinician | Record: stage and next stage, flags, AI summary, labs with trend chart, ultrasound drawings, doses, timeline |
+| `/patients/:id` | clinician | Record: stage and next stage, flags, AI summary, labs with trend chart, ultrasound images (drawing when a scan has none), doses, timeline |
 | `/lab-import` | clinician | Import lab results from a CSV file: preview with per-row checks, save the valid rows |
 | `/rules` | clinician | Versioned rules; publish a new version |
 | `/audit` | clinician | Every event, filtered by patient and rule |
